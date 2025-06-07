@@ -1,0 +1,122 @@
+[gd_scene load_steps=2 format=3 uid="uid://h45ujo7tcp3l"]
+
+[ext_resource type="Script" uid="uid://btjyqk7e1xumi" path="res://upgrades_menu.gd" id="1_uks0e"]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_uks0e")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+
+[node name="UpgradeActions" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+
+[node name="Upgrade Health" type="Button" parent="HBoxContainer/UpgradeActions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Upgrade health"
+
+[node name="UpgradeMovementSpeed" type="Button" parent="HBoxContainer/UpgradeActions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Upgrade movement speed"
+
+[node name="UpgradeMelee" type="Button" parent="HBoxContainer/UpgradeActions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Upgrade melee weapon"
+
+[node name="UpgradeRanged" type="Button" parent="HBoxContainer/UpgradeActions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Upgrade ranged weapon"
+
+[node name="New_melee_weapon" type="Button" parent="HBoxContainer/UpgradeActions"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "New melee weapon"
+
+[node name="New_ranged_weapon" type="Button" parent="HBoxContainer/UpgradeActions"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "New ranged weapon"
+
+[node name="Stats" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 13
+
+[node name="Health" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Max health: "
+
+[node name="MovementSpeed" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Max health: "
+
+[node name="MeleeDamage" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Melee damage:"
+
+[node name="RangedDamage" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Ranged damage:"
+
+[node name="MeleeWeapon" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Current melee weapon:"
+
+[node name="RangedWeapon" type="Label" parent="HBoxContainer/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Current ranged weapon:"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+
+[node name="Money" type="Label" parent="HBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "Money:"
+
+[node name="StartNewRun" type="Button" parent="HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 100
+text = "Start new run"
+
+[connection signal="pressed" from="HBoxContainer/UpgradeActions/Upgrade Health" to="." method="_on_upgrade_health_pressed"]
+[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeMovementSpeed" to="." method="_on_upgrade_movement_speed_pressed"]
+[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeMelee" to="." method="_on_upgrade_melee_pressed"]
+[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeRanged" to="." method="_on_upgrade_ranged_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/StartNewRun" to="." method="_on_start_new_run_pressed"]

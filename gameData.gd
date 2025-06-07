@@ -1,0 +1,137 @@
+extends Node
+
+var currency = 0
+# this holds info on what level things are. When upgrading only the level here is increased. 
+# The ammounts are calculated by applyUpgrades
+var upgrades = {
+	"max_hp": 0,
+	"melee_weapon_tier": 0,  # 0 = Knife, 1 = Hammer, 2 = Shovel
+	"melee_weapon_level": 0,
+	"ranged_weapon_tier": 0,
+	"ranged_weapon_level": 0,
+	"movement_speed_level": 0,
+}
+
+var run_number = 0
+
+# Base stats for reference (you can tweak these)
+const BASE_STATS = {
+	"health": 100,
+	"melee_damage": 30,
+	"melee_speed": 1.0,
+	"melee_knockback": 800,
+	"current_melee_weapon": "noz",
+	"ranged_damage": 20,
+	"ranged_knockback": 200,
+	"reload_speed": 1.0,
+	"bullet_speed": 1.0,
+	"current_ranged_weapon": "pistolj",
+	"ema_burger_heal": 30,
+	"amer_spid_duration": 12,
+	"movement_speed": 100 
+}
+
+
+# the variable used in game and modified by applyUpgrades
+var player_stats = {
+	"health": null,
+	"melee_damage": null,
+	"melee_speed": null,
+	"melee_knockback": null,
+	"current_melee_weapon": null,
+	"ranged_knockback": null,
+	"ranged_damage": null,
+	"reload_speed": null,
+	"bullet_speed": null,
+	"current_ranged_weapon": null,
+	"ema_burger_heal": null,
+	"amer_spid_duration": null,
+	"movement_speed": null 
+}
+
+
+var BASE_RUN_DATA = {
+	"klosara_ubijeno": 0,
+	"dashera_ubijeno": 0,
+	"valova_prosao": 0
+}
+var run_data = {
+	"klosara_ubijeno": 0,
+	"dashera_ubijeno": 0,
+	"valova_prosao": 0
+}
+
+func apply_upgrades():
+	# Max HP: linearno +20 HP po levelu
+	player_stats.health = BASE_STATS.health + (upgrades.max_hp * 20)
+
+	# Melee weapon level
+	player_stats.melee_damage = BASE_STATS.melee_damage + (upgrades.melee_weapon_level * 5)
+	# Melee speed kao multiplikator, npr. +10% po levelu
+	player_stats.melee_speed = BASE_STATS.melee_speed * pow(1.10, upgrades.melee_weapon_level)
+	# Melee knockback linearno povećanje
+	player_stats.melee_knockback = BASE_STATS.melee_knockback + (upgrades.melee_weapon_level * 100)
+	player_stats.current_melee_weapon = BASE_STATS.current_melee_weapon
+
+	# Ranged weapon level
+	player_stats.ranged_damage = BASE_STATS.ranged_damage + (upgrades.ranged_weapon_level * 4)
+	# Bullet speed multiplikator +5% po levelu
+	player_stats.bullet_speed = BASE_STATS.bullet_speed * pow(1.05, upgrades.ranged_weapon_level)
+	# Reload speed multiplikator -10% po levelu, ali klampano na minimum 0.2
+	player_stats.reload_speed = BASE_STATS.reload_speed * pow(0.90, upgrades.ranged_weapon_level)
+	if player_stats.reload_speed < 0.2:
+		player_stats.reload_speed = 0.2  # clamp
+
+	player_stats.ranged_knockback = BASE_STATS.ranged_knockback
+	player_stats.current_ranged_weapon = BASE_STATS.current_ranged_weapon
+	
+	# Static vrijednosti za sad (možeš ih povezati s upgradeom kasnije)
+	player_stats.ema_burger_heal = BASE_STATS.ema_burger_heal
+	player_stats.amer_spid_duration = BASE_STATS.amer_spid_duration
+	
+	# Movement speed multiplikator, +10 po levelu (linearno)
+	player_stats.movement_speed = BASE_STATS.movement_speed + (upgrades.movement_speed_level * 10)
+
+
+
+
+func reset_run_data():
+	run_number += 1
+	apply_upgrades()
+	run_data = BASE_RUN_DATA
+
+func upgrade(stat: String, cost: int):
+	if currency >= cost and upgrades.has(stat):
+		currency -= cost
+		upgrades[stat] += 1
+		return true
+	return false
+
+func upgrade_max_hp():
+	var cost = 100 + (upgrades.max_hp * 50)
+	return upgrade("max_hp", cost)
+
+func upgrade_melee_weapon_level():
+	var cost = 150 + (upgrades.melee_weapon_level * 75)
+	return upgrade("melee_weapon_level", cost)
+
+func upgrade_ranged_weapon_level():
+	var cost = 150 + (upgrades.ranged_weapon_level * 75)
+	return upgrade("ranged_weapon_level", cost)
+
+func upgrade_movement_speed():
+	var cost = 120 + (upgrades.movement_speed_level * 60)
+	return upgrade("movement_speed_level", cost)
+
+
+var xp = 0
+var level = 1
+var xp_needed = 100
+
+func add_xp(amount: int):
+	xp += amount
+	while xp >= xp_needed:
+		xp -= xp_needed
+		level += 1
+		xp_needed = int(xp_needed * 1.2)  # exponential growth
+		LevelUpManager.trigger_level_up()

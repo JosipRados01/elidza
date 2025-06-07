@@ -1,0 +1,100 @@
+extends CharacterBody2D
+
+var health;
+var max_health;
+var regeneration_rate = 2
+var DAMAGE_RATE = 30.0
+var facing_right := true
+var using_ranged_weapon := true
+var josip
+signal health_depleated
+
+var is_attacking = false
+
+func _ready() -> void:
+	josip = $Josip_lik
+	swap_weapons()
+	health = GameData.player_stats.health
+	max_health = GameData.player_stats.health
+	%PlayerHealthBar.max_value = max_health
+	%PlayerHealthBar.value = health 
+
+
+
+func _physics_process(delta: float) -> void:
+	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = direction * 800
+	move_and_slide()
+	
+	var mouse_pos = get_global_mouse_position()
+	if mouse_pos.x > global_position.x and !facing_right:
+		facing_right = true
+		scale.x *= -1
+	elif mouse_pos.x < global_position.x and facing_right:
+		facing_right = false
+		scale.x *= -1
+	
+	if using_ranged_weapon:
+		josip.point_hands_toward_mouse(facing_right)
+	
+	# heal the player slowly if hurt
+	if health < 100:
+		health += regeneration_rate * delta
+		%PlayerHealthBar.value = health
+
+	if is_attacking:
+		return  # Skip animation updates while attacking
+
+	if Input.is_action_just_pressed("swap_weapons"):
+		swap_weapons()
+	
+	if Input.is_action_just_pressed("attack") and using_ranged_weapon == false:
+		is_attacking = true
+		#attack_nearby_enemies(DAMAGE_RATE)
+		josip.play_attack_animation()
+	elif velocity.length() > 0:
+		if using_ranged_weapon:
+			josip.play_ranged_walk_animation()
+		else:
+			josip.play_walk_animation()
+		josip.play_walk_sound()
+	else:
+		if using_ranged_weapon:
+			josip.play_ranged_idle_animation()
+		else:
+			josip.play_idle_animation()
+		#josip.stop_walk_sound()
+
+func swap_weapons():
+	var noz = preload("res://josip lik/noz.tscn")
+	var pracka = preload("res://pracka.tscn")
+	var letva = preload("res://letva.tscn")
+	var pistolj = preload("res://pistolj.tscn")
+	
+	var meleeWeapon
+	if GameData.player_stats.current_melee_weapon == 'noz':
+		meleeWeapon = noz
+	else:
+		meleeWeapon = letva
+	
+	var rangedWeapon
+	if GameData.player_stats.current_ranged_weapon == "pracka":
+		rangedWeapon = pracka
+	else:
+		rangedWeapon = pistolj
+	
+	if using_ranged_weapon:
+		josip.equip_weapon(meleeWeapon, false)
+	else:
+		josip.equip_weapon(rangedWeapon, true)
+	
+	using_ranged_weapon = !using_ranged_weapon
+
+
+func take_damage(damage):
+	health -= damage
+	
+	if health < 1:
+		health_depleated.emit()
+	
+	%PlayerHealthBar.value = health

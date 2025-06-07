@@ -1,0 +1,105 @@
+[gd_scene load_steps=11 format=3 uid="uid://dtiyv18aivwux"]
+
+[ext_resource type="Script" uid="uid://bvbsn73iv3p7u" path="res://dasher_neprijatelj.gd" id="1_s4ehl"]
+[ext_resource type="PackedScene" uid="uid://c0cukc5nxp0f6" path="res://dasher.tscn" id="2_n1jur"]
+[ext_resource type="Script" uid="uid://6mh22lxrajkv" path="res://neprijatelj_hurt_box.gd" id="3_s4ehl"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3ympp"]
+radius = 19.0013
+height = 59.9999
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c1emj"]
+bg_color = Color(0, 0, 0, 0.290196)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ymjr"]
+bg_color = Color(0.74902, 0, 0.133333, 0.815686)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_c1emj"]
+radius = 49.0369
+height = 164.16
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_n1jur"]
+height = 160.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_x4vhd"]
+radius = 32.0
+height = 231.127
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s4ehl"]
+radius = 64.0042
+height = 137.998
+
+[node name="Dasher Neprijatelj" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("1_s4ehl")
+
+[node name="Feet" type="CollisionShape2D" parent="."]
+position = Vector2(-1, -1)
+rotation = -1.5695
+shape = SubResource("CapsuleShape2D_3ympp")
+
+[node name="Dasher Sprite" parent="." instance=ExtResource("2_n1jur")]
+unique_name_in_owner = true
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+offset_left = -91.0
+offset_top = -2.0
+offset_right = 94.0
+offset_bottom = 25.0
+theme_override_styles/background = SubResource("StyleBoxFlat_c1emj")
+theme_override_styles/fill = SubResource("StyleBoxFlat_6ymjr")
+value = 100.0
+show_percentage = false
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="PlayerDetection" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(-97, -91)
+rotation = 1.54258
+shape = SubResource("CapsuleShape2D_c1emj")
+
+[node name="DashTimer" type="Timer" parent="."]
+wait_time = 5.0
+autostart = true
+
+[node name="evade" type="Area2D" parent="."]
+position = Vector2(-97, -94)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="evade"]
+position = Vector2(38, -2)
+shape = SubResource("CapsuleShape2D_n1jur")
+
+[node name="HurtBox" type="Area2D" parent="."]
+position = Vector2(-12, -118)
+rotation = -0.0647583
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("3_s4ehl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
+position = Vector2(9.53674e-07, 1.00002)
+rotation = -0.0972877
+shape = SubResource("CapsuleShape2D_x4vhd")
+
+[node name="KlosarDetektor" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 512
+collision_mask = 512
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KlosarDetektor"]
+rotation = -1.56577
+shape = SubResource("CapsuleShape2D_s4ehl")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
+[connection signal="timeout" from="DashTimer" to="." method="_on_DashTimer_timeout"]

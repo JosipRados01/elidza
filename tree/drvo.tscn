@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://dxdyyw8u4hy0o"]
+
+[ext_resource type="Texture2D" uid="uid://cce6g0qrbrn5a" path="res://tree/pine_tree.png" id="1_yixen"]
+[ext_resource type="Texture2D" uid="uid://dlkbip6hyq8hl" path="res://tree/ground_shadow.png" id="2_b57h3"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jyuy6"]
+radius = 24.0
+
+[node name="Drvo" type="StaticBody2D"]
+
+[node name="PineTree" type="Sprite2D" parent="."]
+position = Vector2(-1, -67)
+texture = ExtResource("1_yixen")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -13)
+shape = SubResource("CircleShape2D_jyuy6")
+
+[node name="GroundShadow" type="Sprite2D" parent="."]
+modulate = Color(0, 0, 0, 0.101961)
+position = Vector2(2, 0)
+texture = ExtResource("2_b57h3")

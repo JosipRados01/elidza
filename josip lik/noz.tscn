@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3 uid="uid://chr8lqjvidiaw"]
+
+[ext_resource type="Script" uid="uid://d2u0i7bqusk2m" path="res://meleeWeapon.gd" id="1_jt5ir"]
+[ext_resource type="Texture2D" uid="uid://cccmxqni3hhl7" path="res://josip lik/nozNovi.png" id="2_3qbud"]
+[ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://sounds/hit1.mp3" id="3_3qbud"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_csqfh"]
+radius = 34.0
+height = 270.0
+
+[node name="Noz" type="Node2D"]
+script = ExtResource("1_jt5ir")
+
+[node name="NozNovi" type="Sprite2D" parent="."]
+position = Vector2(1, -1)
+texture = ExtResource("2_3qbud")
+offset = Vector2(-7, -120)
+
+[node name="HitBox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 256
+
+[node name="HitBoxCollision" type="CollisionShape2D" parent="HitBox"]
+position = Vector2(-1, -38)
+shape = SubResource("CapsuleShape2D_csqfh")
+disabled = true
+
+[node name="is_disabled" type="ColorRect" parent="HitBox"]
+unique_name_in_owner = true
+visible = false
+offset_left = -58.0
+offset_top = -181.0
+offset_right = 52.0
+offset_bottom = 29.0
+
+[node name="sfx_hit1" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_3qbud")
+volume_db = -10.0

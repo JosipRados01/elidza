@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3 uid="uid://cxeklwdn1alo6"]
+
+[ext_resource type="Script" uid="uid://d2u0i7bqusk2m" path="res://meleeWeapon.gd" id="1_tmp7j"]
+[ext_resource type="Texture2D" uid="uid://c37lt1py1tlbq" path="res://josip lik/letva.png" id="2_dkovs"]
+[ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://sounds/hit1.mp3" id="4_gypne"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g130x"]
+radius = 31.0
+height = 524.0
+
+[node name="Letva" type="Node2D"]
+script = ExtResource("1_tmp7j")
+
+[node name="Letva" type="Sprite2D" parent="."]
+position = Vector2(17, -194)
+rotation = -0.731033
+texture = ExtResource("2_dkovs")
+
+[node name="HitBox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 256
+
+[node name="HitBoxCollision" type="CollisionShape2D" parent="HitBox"]
+position = Vector2(0, -163)
+shape = SubResource("CapsuleShape2D_g130x")
+disabled = true
+
+[node name="is_disabled" type="ColorRect" parent="HitBox"]
+unique_name_in_owner = true
+visible = false
+offset_left = -58.0
+offset_top = -181.0
+offset_right = 52.0
+offset_bottom = 29.0
+
+[node name="sfx_hit1" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_gypne")
+volume_db = -10.0

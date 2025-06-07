@@ -1,0 +1,184 @@
+[gd_scene load_steps=14 format=3 uid="uid://ckwbu1hmsnq4b"]
+
+[ext_resource type="Script" uid="uid://6cck6u151hu" path="res://game.gd" id="1_sb48q"]
+[ext_resource type="PackedScene" uid="uid://cgsj5or7xlf2r" path="res://elidza_player.tscn" id="1_xkndl"]
+[ext_resource type="PackedScene" uid="uid://dxdyyw8u4hy0o" path="res://tree/drvo.tscn" id="2_xkndl"]
+[ext_resource type="AudioStream" uid="uid://cnph3g7gnn0iu" path="res://sounds/sand-wind-atmosphere.mp3" id="3_3mrqo"]
+[ext_resource type="Script" uid="uid://cnggadvi1j60e" path="res://camera_2d.gd" id="5_r0x5m"]
+[ext_resource type="Texture2D" uid="uid://dtbxdri6mm1xj" path="res://pozadinaCvila.png" id="5_t88pq"]
+[ext_resource type="Script" uid="uid://7ibhbm2w6g2b" path="res://wave_manager.gd" id="8_joorw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u44n3"]
+size = Vector2(6362, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sb48q"]
+size = Vector2(85, 2276)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t88pq"]
+size = Vector2(123, 2278)
+
+[sub_resource type="Curve2D" id="Curve2D_sb48q"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 5031.57, 80.8348, 0, 0, 0, 0, 6238.41, 61.3487, 0, 0, 0, 0, 5960.13, 431.591, 0, 0, 0, 0, 6335.11, 897.641, 0, 0, 0, 0, 5122.35, 874.907, 0, 0, 0, 0, 5031.57, 80.8348)
+}
+point_count = 6
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_t88pq"]
+radius = 148.066
+height = 986.001
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_r0x5m"]
+radius = 202.0
+height = 706.165
+
+[node name="Game" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_sb48q")
+
+[node name="Player" parent="." instance=ExtResource("1_xkndl")]
+unique_name_in_owner = true
+position = Vector2(1017, 564)
+collision_mask = 14
+
+[node name="sfx_ambiance" type="AudioStreamPlayer2D" parent="Player"]
+stream = ExtResource("3_3mrqo")
+volume_db = -10.0
+autoplay = true
+
+[node name="Drvo" parent="." instance=ExtResource("2_xkndl")]
+position = Vector2(25, 396)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Drvo2" parent="." instance=ExtResource("2_xkndl")]
+position = Vector2(240, 993)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Drvo3" parent="." instance=ExtResource("2_xkndl")]
+position = Vector2(755, 1014)
+collision_layer = 4
+collision_mask = 3
+
+[node name="zid" type="StaticBody2D" parent="."]
+position = Vector2(-152, -451)
+collision_layer = 4
+collision_mask = 3
+
+[node name="ColorRect" type="ColorRect" parent="zid"]
+offset_left = -19.0
+offset_top = -64.0
+offset_right = 6328.0
+offset_bottom = -20.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="zid"]
+position = Vector2(3162, -41.5)
+shape = SubResource("RectangleShape2D_u44n3")
+
+[node name="zid2" type="StaticBody2D" parent="."]
+position = Vector2(-93, 1273)
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="zid2"]
+position = Vector2(-33, -615)
+shape = SubResource("RectangleShape2D_sb48q")
+
+[node name="ColorRect" type="ColorRect" parent="zid2"]
+offset_left = -78.0
+offset_top = -1787.0
+offset_right = -8.0
+offset_bottom = 541.0
+
+[node name="zid3" type="StaticBody2D" parent="."]
+position = Vector2(-123, 774)
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="zid3"]
+position = Vector2(3152, 1022)
+shape = SubResource("RectangleShape2D_u44n3")
+
+[node name="ColorRect" type="ColorRect" parent="zid3"]
+offset_left = 1.0
+offset_top = 996.0
+offset_right = 6326.0
+offset_bottom = 1040.0
+
+[node name="zid4" type="StaticBody2D" parent="."]
+position = Vector2(-95, 115)
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="zid4"]
+position = Vector2(6302, 480)
+shape = SubResource("RectangleShape2D_sb48q")
+
+[node name="ColorRect" type="ColorRect" parent="zid4"]
+offset_left = 6273.0
+offset_top = -588.0
+offset_right = 6343.0
+offset_bottom = 1809.0
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(3317, 93)
+collision_layer = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(479, 553)
+shape = SubResource("RectangleShape2D_t88pq")
+
+[node name="Path2D" type="Path2D" parent="."]
+position = Vector2(-2939.61, -312.338)
+scale = Vector2(1.35477, 1.84744)
+curve = SubResource("Curve2D_sb48q")
+
+[node name="SpawnPath" type="PathFollow2D" parent="Path2D"]
+unique_name_in_owner = true
+position = Vector2(5031.57, 80.8348)
+rotation = -0.016145
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = -10
+follow_viewport_enabled = true
+
+[node name="PozadinaCvila" type="Sprite2D" parent="CanvasLayer"]
+position = Vector2(2143, 655.5)
+scale = Vector2(5.6025, 5.6025)
+texture = ExtResource("5_t88pq")
+
+[node name="PozadinaCvila2" type="Sprite2D" parent="CanvasLayer"]
+position = Vector2(6605, 613)
+scale = Vector2(5.58969, 5.58969)
+texture = ExtResource("5_t88pq")
+
+[node name="Tramvaj" type="StaticBody2D" parent="."]
+collision_layer = 3
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tramvaj"]
+position = Vector2(282, 701)
+rotation = 1.57026
+shape = SubResource("CapsuleShape2D_t88pq")
+
+[node name="Auto" type="StaticBody2D" parent="."]
+position = Vector2(2569, 974)
+collision_layer = 3
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Auto"]
+position = Vector2(94, 491)
+rotation = -0.0294558
+shape = SubResource("CapsuleShape2D_r0x5m")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("5_r0x5m")
+
+[node name="upgradeUiLayer" type="CanvasLayer" parent="Camera2D"]
+unique_name_in_owner = true
+layer = 3
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("8_joorw")
+
+[connection signal="health_depleated" from="Player" to="." method="_on_player_health_depleated"]
