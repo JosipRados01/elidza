@@ -23,6 +23,7 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [node name="josip" type="CharacterBody2D"]
+scale = Vector2(1.61531, 1.61531)
 script = ExtResource("1_xaaxk")
 
 [node name="GroundShadow" type="Sprite2D" parent="."]
@@ -35,6 +36,7 @@ position = Vector2(0, -80)
 shape = SubResource("CapsuleShape2D_71h7k")
 
 [node name="Josip_lik" parent="." instance=ExtResource("1_yqdx1")]
+unique_name_in_owner = true
 position = Vector2(1, -1)
 
 [node name="PlayerHealthBar" type="ProgressBar" parent="."]

@@ -3,7 +3,7 @@ extends Camera2D
 @onready var player = get_node("/root/Game/Player")  # Adjust path as needed
 
 # Define a rectangular limit region (in global coordinates)
-var follow_limits := Rect2(Vector2(1000, -220), Vector2(2500, 1280))  # position + size
+var follow_limits := Rect2(Vector2(2070, 0), Vector2(2500, 480))  # pdosition + size
 
 func _process(delta):
 	if not player:

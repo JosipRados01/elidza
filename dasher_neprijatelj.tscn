@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dtiyv18aivwux"]
+[gd_scene load_steps=9 format=3 uid="uid://dtiyv18aivwux"]
 
 [ext_resource type="Script" uid="uid://bvbsn73iv3p7u" path="res://dasher_neprijatelj.gd" id="1_s4ehl"]
 [ext_resource type="PackedScene" uid="uid://c0cukc5nxp0f6" path="res://dasher.tscn" id="2_n1jur"]
@@ -22,13 +22,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_c1emj"]
-radius = 49.0369
-height = 164.16
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_n1jur"]
-height = 160.0
-
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_x4vhd"]
 radius = 32.0
 height = 231.127
@@ -38,8 +31,9 @@ radius = 64.0042
 height = 137.998
 
 [node name="Dasher Neprijatelj" type="CharacterBody2D"]
+scale = Vector2(1.10446, 1.10446)
 collision_layer = 2
-collision_mask = 4
+collision_mask = 12
 script = ExtResource("1_s4ehl")
 
 [node name="Feet" type="CollisionShape2D" parent="."]
@@ -61,24 +55,9 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_6ymjr")
 value = 100.0
 show_percentage = false
 
-[node name="Area2D" type="Area2D" parent="."]
-collision_layer = 0
-
-[node name="PlayerDetection" type="CollisionShape2D" parent="Area2D"]
-position = Vector2(-97, -91)
-rotation = 1.54258
-shape = SubResource("CapsuleShape2D_c1emj")
-
 [node name="DashTimer" type="Timer" parent="."]
 wait_time = 5.0
 autostart = true
-
-[node name="evade" type="Area2D" parent="."]
-position = Vector2(-97, -94)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="evade"]
-position = Vector2(38, -2)
-shape = SubResource("CapsuleShape2D_n1jur")
 
 [node name="HurtBox" type="Area2D" parent="."]
 position = Vector2(-12, -118)
@@ -101,5 +80,4 @@ collision_mask = 512
 rotation = -1.56577
 shape = SubResource("CapsuleShape2D_s4ehl")
 
-[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
 [connection signal="timeout" from="DashTimer" to="." method="_on_DashTimer_timeout"]

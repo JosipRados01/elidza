@@ -41,20 +41,36 @@ func _physics_process(delta: float) -> void:
 		else:
 			direction = global_position.direction_to(player.global_position)
 			var repulsion = get_repulsion_vector(%KlosarDetektor, self) * delta
-			
 			var final_direction = (direction + repulsion * 2.0).normalized()
 			velocity = final_direction * movement_speed
-		
+
+		# Flip the sprite
 		if direction.x > 0 and !facing_right:
 			facing_right = true
-			scale.x *= -1
+			%"Kloshar 1".scale.x *= -1
 		elif direction.x < 0 and facing_right:
 			facing_right = false
-			scale.x *= -1	
+			%"Kloshar 1".scale.x *= -1
+
 		
+		# Play walk animation if moving
 		if velocity.length() > 0 and !is_attacking:
 			%"Kloshar 1".play_walk_animation()
+
 	move_and_slide()
+
+	# === Perspective scaling ===
+	var min_y = 92.0
+	var max_y = 1140.0
+	var min_scale = 1.0
+	var max_scale = 2.1
+	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
+	var new_scale = lerp(min_scale, max_scale, t)
+
+	scale.x = new_scale
+	scale.y = new_scale
+
+
 
 
 func get_repulsion_vector(area2d: Area2D, self_node: Node) -> Vector2:

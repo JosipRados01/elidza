@@ -185,7 +185,7 @@ func jaranovaRakija():
 	timer.wait_time = 5
 	timer.one_shot = true
 	timer.connect("timeout", Callable(self, "_on_rakija_timeout"))
-	get_tree().root.add_child(timer)
+	get_tree().root.add_child(timer) # error ovdje poziva .root na null
 	timer.start()
 
 func _on_rakija_timeout():

@@ -68,20 +68,34 @@ func _physics_process(delta):
 			State.DASHING:
 				velocity = dash_direction * dash_speed
 
-		# Flip sprite based on player's position
-		if player.global_position.x > global_position.x and !facing_right:
-			facing_right = true
-			scale.x *= -1
-		elif player.global_position.x < global_position.x and facing_right:
-			facing_right = false
-			scale.x *= -1
-
-		if state == State.POSITIONING:
-			dasher.play_walk_animation()
-		elif state == State.DASHING:
-			dasher.call_deferred("play_attack_animation")
+	if state == State.POSITIONING:
+		dasher.play_walk_animation()
+	elif state == State.DASHING:
+		dasher.call_deferred("play_attack_animation")
 
 	move_and_slide()
+	
+	# Flip sprite based on player's position
+	var dasherSprite = %"Dasher Sprite"
+	if player.global_position.x > global_position.x and !facing_right:
+		facing_right = true
+		dasherSprite.scale.x *= -1
+	elif player.global_position.x < global_position.x and facing_right:
+		facing_right = false
+		dasherSprite.scale.x *= -1
+	
+	# Perspektivno skaliranje po Y osi
+	var min_y = 92.0  # gornja granica mape
+	var max_y = 1140.0  # donja granica mape
+	var min_scale = 1.0
+	var max_scale = 2.1
+	
+	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
+	var new_scale = lerp(min_scale, max_scale, t)
+	
+	scale.x = new_scale
+	scale.y = new_scale	
+
 
 
 func get_repulsion_vector(area2d: Area2D, self_node: Node) -> Vector2:

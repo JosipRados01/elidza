@@ -23,16 +23,41 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# Uspori kretanje po y osi
+	direction.y *= 0.6
+	# Normalizuj ako je neophodno da izbjegneš dijagonalnu prednost
+	if direction.length() > 1:
+		direction = direction.normalized()
+	
 	velocity = direction * 800
 	move_and_slide()
+	
+	# Perspektivno skaliranje po Y osi
+	var min_y = 92.0  # gornja granica mape
+	var max_y = 1140.0  # donja granica mape
+	var min_scale = 0.7
+	var max_scale = 1.6
+
+	var player_sprite = %Josip_lik
+	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
+	var new_scale = lerp(min_scale, max_scale, t)
+
+	var scale_x
+	if facing_right: 
+		scale_x = new_scale 
+	else: 
+		scale_x	= -new_scale
+	
+	player_sprite.scale.x = scale_x
+	player_sprite.scale.y = new_scale	
 	
 	var mouse_pos = get_global_mouse_position()
 	if mouse_pos.x > global_position.x and !facing_right:
 		facing_right = true
-		scale.x *= -1
+		player_sprite.scale.x *= -1
 	elif mouse_pos.x < global_position.x and facing_right:
 		facing_right = false
-		scale.x *= -1
+		player_sprite.scale.x *= -1
 	
 	if using_ranged_weapon:
 		josip.point_hands_toward_mouse(facing_right)

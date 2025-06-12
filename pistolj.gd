@@ -21,5 +21,7 @@ func shoot():
 	var bullet = bullet_scene.instantiate()
 	get_tree().current_scene.add_child(bullet)
 
-	bullet.global_position = fire_point.global_position # add a fire point to use instead
+	bullet.global_position = fire_point.global_position
 	bullet.direction = (get_global_mouse_position() - bullet.global_position).normalized()
+	
+	bullet.rotation = bullet.direction.angle()  # Rotate bullet to face its direction

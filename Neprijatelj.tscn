@@ -24,7 +24,7 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_c1emj"]
 radius = 49.0369
-height = 200.09
+height = 317.819
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6ymjr"]
 radius = 32.0
@@ -34,8 +34,9 @@ height = 242.0
 radius = 65.0
 
 [node name="Neprijatelj" type="CharacterBody2D"]
+scale = Vector2(1.14556, 1.14556)
 collision_layer = 2
-collision_mask = 4
+collision_mask = 12
 script = ExtResource("1_1j4jy")
 
 [node name="FeetShape" type="CollisionShape2D" parent="."]
@@ -62,11 +63,12 @@ show_percentage = false
 collision_layer = 0
 
 [node name="PlayerDetection" type="CollisionShape2D" parent="Area2D"]
-position = Vector2(-113, -99)
-rotation = 1.54258
+position = Vector2(0, -116.973)
+rotation = 1.5708
 shape = SubResource("CapsuleShape2D_c1emj")
 
 [node name="HurtBox" type="Area2D" parent="."]
+unique_name_in_owner = true
 position = Vector2(-9, -111)
 collision_layer = 256
 collision_mask = 0
