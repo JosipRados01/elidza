@@ -115,11 +115,32 @@ func swap_weapons():
 	
 	using_ranged_weapon = !using_ranged_weapon
 
+func weapon_change(weapon_name: String, is_ranged: bool):
+	if is_ranged:
+		GameData.player_stats.current_ranged_weapon = weapon_name
+	else:
+		GameData.player_stats.current_melee_weapon = weapon_name
+
+	swap_weapons()  # unequip
+	swap_weapons()  # equip new one
 
 func take_damage(damage):
 	health -= damage
+	josip.play_hurt_sound()
+	#flash_red()
 	
 	if health < 1:
 		health_depleated.emit()
 	
 	%PlayerHealthBar.value = health
+
+func flash_red():
+	for child in get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 0.6, 0.6)  # Flash red
+
+	await get_tree().create_timer(0.08).timeout  # wait briefly
+
+	for child in get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 1, 1)  # Reset to normal

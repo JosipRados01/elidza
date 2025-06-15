@@ -12,7 +12,11 @@ func stop_walk_sound():
 	if $sfx_walk.playing:
 		$sfx_walk.stop()
 
-	
+func play_hurt_sound():
+	$sfx_hurt.pitch_scale = randf_range(0.75, 1.1)
+	$sfx_hurt.volume_db = randf_range(-5.0, 0.0)
+	$sfx_hurt.play()
+
 func play_idle_animation():
 	%AnimationPlayer.play("idle")
 
@@ -23,8 +27,8 @@ func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon):
 	if %WeaponSlot.get_child_count() > 0:
 		%WeaponSlot.get_child(0).queue_free()
 	var weapon = weapon_scene.instantiate()
-	if is_ranged_weapon:
-		weapon.rotation = deg_to_rad(-90)
+	#if is_ranged_weapon:
+		#weapon.rotation = deg_to_rad(-90)
 	
 	%WeaponSlot.add_child(weapon)
 
