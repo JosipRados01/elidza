@@ -1,8 +1,10 @@
-[gd_scene load_steps=10 format=3 uid="uid://cnk4ilt6rhuec"]
+[gd_scene load_steps=12 format=3 uid="uid://cnk4ilt6rhuec"]
 
 [ext_resource type="Script" uid="uid://dd5rawy8iml0w" path="res://neprijatelj.gd" id="1_1j4jy"]
 [ext_resource type="PackedScene" uid="uid://bwdsmi4lqsem6" path="res://Kloshar1.tscn" id="2_c1emj"]
 [ext_resource type="Script" uid="uid://6mh22lxrajkv" path="res://neprijatelj_hurt_box.gd" id="3_6ymjr"]
+[ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://sounds/hit1.mp3" id="4_koqdo"]
+[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://oof.mp3" id="5_air1n"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3ympp"]
 radius = 17.0
@@ -28,7 +30,7 @@ height = 317.819
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6ymjr"]
 radius = 32.0
-height = 242.0
+height = 101.799
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_6ymjr"]
 radius = 65.0
@@ -60,10 +62,11 @@ value = 100.0
 show_percentage = false
 
 [node name="Area2D" type="Area2D" parent="."]
+position = Vector2(-3.49174, -52.3761)
 collision_layer = 0
 
 [node name="PlayerDetection" type="CollisionShape2D" parent="Area2D"]
-position = Vector2(0, -116.973)
+position = Vector2(1.74587, 0)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_c1emj")
 
@@ -75,7 +78,7 @@ collision_mask = 0
 script = ExtResource("3_6ymjr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
-position = Vector2(-2, 2.28882e-05)
+position = Vector2(2.88945, -5.10042)
 rotation = -0.0972877
 shape = SubResource("CapsuleShape2D_6ymjr")
 
@@ -86,5 +89,11 @@ collision_mask = 512
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KlosarDetektor"]
 shape = SubResource("CircleShape2D_6ymjr")
+
+[node name="sfx_hit" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_koqdo")
+
+[node name="sfx_die" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_air1n")
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

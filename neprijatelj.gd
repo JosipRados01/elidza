@@ -62,8 +62,8 @@ func _physics_process(delta: float) -> void:
 	# === Perspective scaling ===
 	var min_y = 92.0
 	var max_y = 1140.0
-	var min_scale = 1.0
-	var max_scale = 2.1
+	var min_scale = 1.4
+	var max_scale = 2.5
 	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
 	var new_scale = lerp(min_scale, max_scale, t)
 
@@ -103,10 +103,10 @@ func get_repulsion_vector(area2d: Area2D, self_node: Node) -> Vector2:
 	return repulsion
 
 
-
 func take_damage(damage: float, knockback_direction, knockback_ammount): 
 	health -= damage
 	%HealthBar.value = health
+	flash_red()
 	
 	# Apply knockback
 	knockback_velocity = knockback_direction.normalized() * knockback_ammount
@@ -115,6 +115,21 @@ func take_damage(damage: float, knockback_direction, knockback_ammount):
 	
 	if health < 1:
 		die()
+	else:
+		$sfx_hit.pitch_scale = randf_range(0.95, 1.05)
+		$sfx_hit.volume_db = randf_range(-2.0, 0.0)
+		$sfx_hit.play(0.2)
+
+func flash_red():
+	for child in %"Kloshar 1".get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 0.6, 0.6)  # red tint
+
+	await get_tree().create_timer(0.06).timeout
+
+	for child in %"Kloshar 1".get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 1, 1)  # reset to normal
 
 
 signal enemy_died
@@ -123,7 +138,19 @@ func die():
 	GameData.run_data.klosara_ubijeno += 1
 	GameData.add_xp(6)
 	emit_signal("enemy_died", self)
+
+	var sfx = $sfx_die.duplicate()
+	sfx.global_position = global_position
+	sfx.pitch_scale = randf_range(0.65, 1.05)
+	sfx.volume_db = randf_range(-2.0, 0.0)
+	
+	get_tree().current_scene.add_child(sfx)
+	sfx.play()
+	sfx.finished.connect(Callable(sfx, "queue_free"))
+
 	queue_free()
+
+
 	#const SMOKE_EXPLOSION = preload("res://smoke_explosion/smoke_explosion.tscn")
 	#var eksplozija = SMOKE_EXPLOSION.instantiate()
 	#eksplozija.global_position = global_position

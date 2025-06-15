@@ -19,10 +19,30 @@ extends Node2D
 #func _on_enemy_spawn_timer_timeout() -> void:
 	#spawn_mob()
 
+const PIGEON_SCENE = preload("res://golubiro_spijuniro.tscn") 
 
 func _ready():
 	var uiLayer = %upgradeUiLayer
 	LevelUpManager.setup(uiLayer)
+	
+	spawn_pigeons(30)
+func spawn_pigeons(count: int) -> void:
+	for i in range(count):
+		var pigeon = PIGEON_SCENE.instantiate()
+
+		# Random Y position
+		var y_pos = randf_range(-100, 1300)
+		var x_pos = randf_range(-2070, 8200)
+		pigeon.position = Vector2(x_pos, y_pos)
+
+		# Scale based on Y — closer to 0 is smaller, 700 is full size
+		var min_scale = 0.17  # Smallest size
+		var max_scale = 0.35  # Largest size
+		var scale_factor = lerp(min_scale, max_scale, y_pos / 700.0)
+		pigeon.scale = Vector2(scale_factor, scale_factor)
+
+		add_child(pigeon)
+
 
 
 func calculate_run_earnings():

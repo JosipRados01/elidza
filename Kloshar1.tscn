@@ -507,4 +507,4 @@ speed_scale = 1.2
 stream = ExtResource("5_qq81y")
 pitch_scale = 0.6
 
-[connection signal="body_entered" from="Tijelo/LijevaRuka/EnemyHurtBox" to="." method="_on_enemy_hurt_box_body_entered"]
+[connection signal="area_entered" from="Tijelo/LijevaRuka/EnemyHurtBox" to="." method="_on_enemy_hurt_box_area_entered"]

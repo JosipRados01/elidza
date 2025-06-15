@@ -1,10 +1,13 @@
-[gd_scene load_steps=12 format=3 uid="uid://ckwbu1hmsnq4b"]
+[gd_scene load_steps=15 format=3 uid="uid://ckwbu1hmsnq4b"]
 
 [ext_resource type="Script" uid="uid://6cck6u151hu" path="res://game.gd" id="1_sb48q"]
 [ext_resource type="PackedScene" uid="uid://cgsj5or7xlf2r" path="res://elidza_player.tscn" id="1_xkndl"]
 [ext_resource type="AudioStream" uid="uid://cnph3g7gnn0iu" path="res://sounds/sand-wind-atmosphere.mp3" id="3_3mrqo"]
+[ext_resource type="Texture2D" uid="uid://b35vfs8526kxf" path="res://sebilj2.png" id="4_joorw"]
 [ext_resource type="Texture2D" uid="uid://0aiwjqisilar" path="res://sebilj_nocni.png" id="4_r0x5m"]
 [ext_resource type="Script" uid="uid://cnggadvi1j60e" path="res://camera_2d.gd" id="5_r0x5m"]
+[ext_resource type="Texture2D" uid="uid://cjxl7kgpd5hjd" path="res://PozadinaSebilj.png" id="6_2vekm"]
+[ext_resource type="Texture2D" uid="uid://bjgenjhss1u20" path="res://sebiljUpscaled.png" id="7_2vekm"]
 [ext_resource type="Script" uid="uid://7ibhbm2w6g2b" path="res://wave_manager.gd" id="8_joorw"]
 
 [sub_resource type="Curve2D" id="Curve2D_sb48q"]
@@ -14,16 +17,16 @@ _data = {
 point_count = 7
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_r0x5m"]
-size = Vector2(1981.82, 199.222)
+size = Vector2(2211.68, 199.222)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3mrqo"]
-size = Vector2(146, 1890.91)
+size = Vector2(146, 2087.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2vekm"]
-size = Vector2(4749, 228)
+size = Vector2(8183, 228)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_joorw"]
-size = Vector2(6534, 230)
+size = Vector2(10715, 230)
 
 [node name="Game" type="Node2D"]
 y_sort_enabled = true
@@ -31,7 +34,7 @@ script = ExtResource("1_sb48q")
 
 [node name="Player" parent="." instance=ExtResource("1_xkndl")]
 unique_name_in_owner = true
-position = Vector2(1834, 770)
+position = Vector2(1828, 552)
 collision_mask = 14
 
 [node name="sfx_ambiance" type="AudioStreamPlayer2D" parent="Player"]
@@ -40,7 +43,7 @@ volume_db = -10.0
 autoplay = true
 
 [node name="Path2D" type="Path2D" parent="."]
-position = Vector2(-3013, -546)
+position = Vector2(-1389, -798)
 scale = Vector2(1.35477, 1.84744)
 curve = SubResource("Curve2D_sb48q")
 
@@ -53,10 +56,27 @@ rotation = -1.22694
 layer = -10
 follow_viewport_enabled = true
 
+[node name="Sebilj2" type="Sprite2D" parent="CanvasLayer"]
+visible = false
+position = Vector2(3234.5, -831)
+scale = Vector2(4.03711, 4.03711)
+texture = ExtResource("4_joorw")
+
 [node name="SebiljNocni" type="Sprite2D" parent="CanvasLayer"]
+visible = false
 position = Vector2(3146, -910)
 scale = Vector2(4.30176, 4.30176)
 texture = ExtResource("4_r0x5m")
+
+[node name="PozadinaSebilj" type="Sprite2D" parent="CanvasLayer"]
+position = Vector2(3028, -189)
+scale = Vector2(5.08125, 5.08125)
+texture = ExtResource("6_2vekm")
+
+[node name="SebiljUpscaled" type="Sprite2D" parent="CanvasLayer"]
+position = Vector2(3070, -150)
+scale = Vector2(2.06559, 2.06559)
+texture = ExtResource("7_2vekm")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(3170.75, -48.1667)
@@ -75,7 +95,7 @@ collision_layer = 8
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="desni"]
-position = Vector2(-87.6689, -101.517)
+position = Vector2(1889.19, -205.666)
 rotation = 0.773957
 shape = SubResource("RectangleShape2D_r0x5m")
 
@@ -85,7 +105,7 @@ collision_layer = 8
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="lijevi"]
-position = Vector2(124.758, -125.994)
+position = Vector2(-1975.7, -204.706)
 rotation = 0.773957
 shape = SubResource("RectangleShape2D_3mrqo")
 
@@ -95,7 +115,7 @@ collision_layer = 8
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="gornji"]
-position = Vector2(123, -121)
+position = Vector2(-85, -165)
 shape = SubResource("RectangleShape2D_2vekm")
 
 [node name="dojnji" type="StaticBody2D" parent="."]
@@ -104,11 +124,11 @@ collision_layer = 8
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="dojnji"]
-position = Vector2(54.75, -6.16675)
+position = Vector2(-75, 3)
 shape = SubResource("RectangleShape2D_joorw")
 
 [node name="MakrerZaGledanje" type="Marker2D" parent="."]
-position = Vector2(15, -809)
+position = Vector2(12, 1360)
 scale = Vector2(0.731462, 1.24777)
 
 [connection signal="health_depleated" from="Player" to="." method="_on_player_health_depleated"]

@@ -256,7 +256,7 @@ tracks/10/path = NodePath("Tijelo/desna_ruka/WeaponSlot")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
-"times": PackedFloat32Array(0, 0.0213, 0.1487),
+"times": PackedFloat32Array(0, 0.0807, 0.1487),
 "transitions": PackedFloat32Array(1, 1, 1),
 "values": [{
 "args": [],
@@ -865,7 +865,7 @@ disabled = true
 [node name="WeaponSlot" type="Marker2D" parent="Tijelo/desna_ruka"]
 unique_name_in_owner = true
 position = Vector2(4.39209, 199.425)
-rotation = 2.86991
+rotation = 1.82218
 script = ExtResource("5_7uus0")
 
 [node name="lijeva_noga" type="Sprite2D" parent="Tijelo"]
@@ -909,7 +909,7 @@ volume_db = -10.0
 
 [node name="sfx_walk" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("9_of67q")
-volume_db = -12.0
+volume_db = -8.0
 pitch_scale = 0.5
 
 [connection signal="body_entered" from="Tijelo/desna_ruka/NozOruzje/WeaponHitbox" to="." method="_on_weapon_hitbox_body_entered"]

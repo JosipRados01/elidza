@@ -25,6 +25,7 @@ func _on_enemy_attack_finished(anim_name):
 
 
 # attack the player
-func _on_enemy_hurt_box_body_entered(body: Node2D) -> void:
-	if body.has_method("take_damage") :
-		body.take_damage(get_parent().damage)
+func _on_enemy_hurt_box_area_entered(area: Area2D) -> void:
+	var parent = area.get_parent()
+	if parent.has_method("take_damage"):
+		parent.take_damage(get_parent().damage)

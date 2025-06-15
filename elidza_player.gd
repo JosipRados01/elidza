@@ -35,8 +35,8 @@ func _physics_process(delta: float) -> void:
 	# Perspektivno skaliranje po Y osi
 	var min_y = 92.0  # gornja granica mape
 	var max_y = 1140.0  # donja granica mape
-	var min_scale = 0.7
-	var max_scale = 1.6
+	var min_scale = 0.8
+	var max_scale = 1.5
 
 	var player_sprite = %Josip_lik
 	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
