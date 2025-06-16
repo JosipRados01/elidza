@@ -32,7 +32,7 @@ func _ready():
 	wave_timer.connect("timeout", Callable(self, "_on_wave_timer_timeout"))
 	add_child(wave_timer)
 
-	#start_wave()
+	start_wave()
 
 func start_wave():
 	print("Starting Wave %s" % wave_number)
