@@ -2,102 +2,102 @@ extends Node
 
 # Each card is a dictionary with id, name, description, and effect function
 var cards = [
-	{
-		"id": "max_hp",
-		"name": "Ćevap S Vezom",
-		"description": "Increase max HP by 20.",
-		"apply": healthUp
-	},
-	{
-		"id": "reload_speed",
-		"name": "Municija Iz Šverca",
-		"description": "Reload 10% faster.",
-		"apply": reloadUp
-	},
-	{
-		"id": "melee_boost",
-		"name": "Baščaršijska Oštrica",
-		"description": "Melee damage +5.",
-		"apply": meleeUp
-	},
-	{
-		"id": "melee_speed",
-		"name": "Mlati K'o Komšija",
-		"description": "Melee attack speed +10%.",
-		"apply": meleeSpeedUp
-	},
-	{
-		"id": "melee_knockback",
-		"name": "Šaka K'o Cigla",
-		"description": "Melee knockback +50.",
-		"apply": meleeKnockbackUp
-	},
-	{
-		"id": "ranged_damage",
-		"name": "Metak Iz Tuzle",
-		"description": "Ranged damage +10.",
-		"apply": rangedDamageUp
-	},
-	{
-		"id": "ranged_knockback",
-		"name": "Pucaj petarde",
-		"description": "Ranged knockback +200.",
-		"apply": rangedKnockbackUp
-	},
-	{
-		"id": "bullet_speed",
-		"name": "Brzi Ko Prijava na Birou",
-		"description": "Bullet speed +10%.",
-		"apply": bulletSpeedUp
-	},
-	{
-		"id": "stari_noz",
-		"name": "Stari Nož",
-		"description": "Melee damage +10, ali -5% speed.",
-		"apply": stariNoz
-	},
 	#{
-		#"id": "kafa_s_nogu",
-		#"name": "Kafa s nogu",
-		#"description": "Move speed +15%.",
-		#"apply": kafaSNogu
+		#"id": "max_hp",
+		#"name": "Ćevap S Vezom",
+		#"description": "Increase max HP by 20.",
+		#"apply": healthUp
 	#},
-	{
-		"id": "penzionerski_refleksi",
-		"name": "Penzionerski Refleksi",
-		"description": "Reload speed -10%, health +30.",
-		"apply": penzionerskiRefleksi
-	},
-	{
-		"id": "turski_metak",
-		"name": "Turski Metak",
-		"description": "Bullet speed +20%, knockback -100.",
-		"apply": turskiMetak
-	},
-	{
-		"id": "letva_pionirska",
-		"name": "Letva iz Pionirske",
-		"description": "Melee knockback +500.",
-		"apply": letvaPionirska
-	},
-	{
-		"id": "sloboda_narodu",
-		"name": "Sloboda Narodu",
-		"description": "Max HP +50.",
-		"apply": slobodaNarodu
-	},
-	{
-		"id": "sejtanova_municija",
-		"name": "Šejtanova Municija",
-		"description": "Ranged damage +15%, reload 15% sporiji.",
-		"apply": sejtanovaMunicija
-	},
-	{
-		"id": "jaranova_rakija",
-		"name": "Jaranova Rakija",
-		"description": "Heal 50 HP instantly, lose 10 later.",
-		"apply": jaranovaRakija
-	},
+	#{
+		#"id": "reload_speed",
+		#"name": "Municija Iz Šverca",
+		#"description": "Reload 10% faster.",
+		#"apply": reloadUp
+	#},
+	#{
+		#"id": "melee_boost",
+		#"name": "Baščaršijska Oštrica",
+		#"description": "Melee damage +5.",
+		#"apply": meleeUp
+	#},
+	#{
+		#"id": "melee_speed",
+		#"name": "Mlati K'o Komšija",
+		#"description": "Melee attack speed +10%.",
+		#"apply": meleeSpeedUp
+	#},
+	#{
+		#"id": "melee_knockback",
+		#"name": "Šaka K'o Cigla",
+		#"description": "Melee knockback +50.",
+		#"apply": meleeKnockbackUp
+	#},
+	#{
+		#"id": "ranged_damage",
+		#"name": "Metak Iz Tuzle",
+		#"description": "Ranged damage +10.",
+		#"apply": rangedDamageUp
+	#},
+	#{
+		#"id": "ranged_knockback",
+		#"name": "Pucaj petarde",
+		#"description": "Ranged knockback +200.",
+		#"apply": rangedKnockbackUp
+	#},
+	#{
+		#"id": "bullet_speed",
+		#"name": "Brzi Ko Prijava na Birou",
+		#"description": "Bullet speed +10%.",
+		#"apply": bulletSpeedUp
+	#},
+	#{
+		#"id": "stari_noz",
+		#"name": "Stari Nož",
+		#"description": "Melee damage +10, ali -5% speed.",
+		#"apply": stariNoz
+	#},
+	##{
+		##"id": "kafa_s_nogu",
+		##"name": "Kafa s nogu",
+		##"description": "Move speed +15%.",
+		##"apply": kafaSNogu
+	##},
+	#{
+		#"id": "penzionerski_refleksi",
+		#"name": "Penzionerski Refleksi",
+		#"description": "Reload speed -10%, health +30.",
+		#"apply": penzionerskiRefleksi
+	#},
+	#{
+		#"id": "turski_metak",
+		#"name": "Turski Metak",
+		#"description": "Bullet speed +20%, knockback -100.",
+		#"apply": turskiMetak
+	#},
+	#{
+		#"id": "letva_pionirska",
+		#"name": "Letva iz Pionirske",
+		#"description": "Melee knockback +500.",
+		#"apply": letvaPionirska
+	#},
+	#{
+		#"id": "sloboda_narodu",
+		#"name": "Sloboda Narodu",
+		#"description": "Max HP +50.",
+		#"apply": slobodaNarodu
+	#},
+	#{
+		#"id": "sejtanova_municija",
+		#"name": "Šejtanova Municija",
+		#"description": "Ranged damage +15%, reload 15% sporiji.",
+		#"apply": sejtanovaMunicija
+	#},
+	#{
+		#"id": "jaranova_rakija",
+		#"name": "Jaranova Rakija",
+		#"description": "Heal 50 HP instantly, lose 10 later.",
+		#"apply": jaranovaRakija
+	#},
 	{
 		"id": "letva",
 		"name": "Udri ga letvom",
@@ -192,20 +192,17 @@ func _on_rakija_timeout():
 	GameData.player_stats["health"] -= 10
 
 func swapMeleeToLetva():
-	GameData.player_stats.current_melee_weapon = 'letva'
-
+	GameData.player.weapon_change("letva", false)
 
 func swapMeleeToNoz():
-	GameData.player_stats.current_melee_weapon = 'noz'
-
+	GameData.player.weapon_change("noz", false)
 
 func swapRangedToPracka():
-	GameData.player_stats.current_ranged_weapon = 'pracka'
-
+	GameData.player.weapon_change("pracka", true)
 
 func swapRangedToPistolj():
-	GameData.player_stats.current_ranged_weapon = 'pistolj'
-	
+	GameData.player.weapon_change("pistolj", true)
+
 #func healBoostUp():
 	#GameData.player_stats["ema_burger_heal"] += 10
 #

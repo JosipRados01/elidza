@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3 uid="uid://bvd6vu1vqvatb"]
+
+[ext_resource type="Script" uid="uid://4wjpsxnqn6vn" path="res://pumparica.gd" id="1_5rf1q"]
+[ext_resource type="Texture2D" uid="uid://bmfqsax5ml6ku" path="res://josip lik/pracka.png" id="2_5rf1q"]
+[ext_resource type="Texture2D" uid="uid://b5bn7onmr68by" path="res://josip lik/pistolj.png" id="3_y8lpm"]
+[ext_resource type="Texture2D" uid="uid://bdoojgib00c2" path="res://josip lik/pumparica.png" id="4_5rf1q"]
+
+[node name="Pumparica" type="Node2D"]
+script = ExtResource("1_5rf1q")
+
+[node name="Pracka sprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, 1)
+texture = ExtResource("2_5rf1q")
+offset = Vector2(-74, -130)
+
+[node name="Pistolj" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-16, 43)
+scale = Vector2(1.10593, 1.10593)
+texture = ExtResource("3_y8lpm")
+offset = Vector2(83, -31)
+
+[node name="Pumparica" type="Sprite2D" parent="."]
+position = Vector2(65, -25)
+scale = Vector2(1.945, 1.945)
+texture = ExtResource("4_5rf1q")
+
+[node name="OrientationPoint" type="Marker2D" parent="Pumparica"]
+unique_name_in_owner = true
+position = Vector2(-103.856, -14.91)
+scale = Vector2(0.568601, 0.568601)
+
+[node name="FirePoint" type="Marker2D" parent="Pumparica"]
+unique_name_in_owner = true
+position = Vector2(149.614, -14.9291)
+scale = Vector2(0.568601, 0.568601)

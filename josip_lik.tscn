@@ -125,6 +125,18 @@ tracks/8/keys = {
 "update": 0,
 "values": [2.39497]
 }
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Tijelo/desna_ruka/WeaponSlot:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [2.39497]
+}
 
 [sub_resource type="Animation" id="Animation_t2fhy"]
 resource_name = "attack"
@@ -244,10 +256,10 @@ tracks/9/path = NodePath("Tijelo/desna_ruka/WeaponSlot:rotation")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
-"times": PackedFloat32Array(0, 0.0663587, 0.133202),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 0.0663587, 0.133202, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [2.39497, 1.62839, 2.86991]
+"values": [2.39497, 1.62839, 2.86991, 2.39497]
 }
 tracks/10/type = "method"
 tracks/10/imported = false
@@ -865,7 +877,7 @@ disabled = true
 [node name="WeaponSlot" type="Marker2D" parent="Tijelo/desna_ruka"]
 unique_name_in_owner = true
 position = Vector2(4.39209, 199.425)
-rotation = 1.82218
+rotation = 2.39497
 script = ExtResource("5_7uus0")
 
 [node name="lijeva_noga" type="Sprite2D" parent="Tijelo"]

@@ -25,7 +25,7 @@ const BASE_STATS = {
 	"ranged_knockback": 200,
 	"reload_speed": 1.0,
 	"bullet_speed": 1.0,
-	"current_ranged_weapon": "pistolj",
+	"current_ranged_weapon": "pumparica",
 	"ema_burger_heal": 30,
 	"amer_spid_duration": 12,
 	"movement_speed": 100 
@@ -60,6 +60,8 @@ var run_data = {
 	"dashera_ubijeno": 0,
 	"valova_prosao": 0
 }
+
+var player = null # a reference to the player will be stored here when initialized
 
 func apply_upgrades():
 	# Max HP: linearno +20 HP po levelu

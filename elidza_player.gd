@@ -18,6 +18,7 @@ func _ready() -> void:
 	max_health = GameData.player_stats.health
 	%PlayerHealthBar.max_value = max_health
 	%PlayerHealthBar.value = health 
+	GameData.player = self #init a reference to the player in the GameData
 
 
 
@@ -95,6 +96,7 @@ func swap_weapons():
 	var pracka = preload("res://pracka.tscn")
 	var letva = preload("res://letva.tscn")
 	var pistolj = preload("res://pistolj.tscn")
+	var pumparica = preload("res://pumparica.tscn")
 	
 	var meleeWeapon
 	if GameData.player_stats.current_melee_weapon == 'noz':
@@ -105,6 +107,8 @@ func swap_weapons():
 	var rangedWeapon
 	if GameData.player_stats.current_ranged_weapon == "pracka":
 		rangedWeapon = pracka
+	elif GameData.player_stats.current_ranged_weapon == "pumparica":
+		rangedWeapon = pumparica
 	else:
 		rangedWeapon = pistolj
 	

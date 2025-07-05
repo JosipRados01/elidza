@@ -23,13 +23,16 @@ func play_idle_animation():
 func _ready():
 	$AnimationPlayer.connect("animation_finished", Callable(self, "_on_attack_finished"))
 
-func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon):
-	if %WeaponSlot.get_child_count() > 0:
-		%WeaponSlot.get_child(0).queue_free()
+
+func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon: bool):
+	for child in %WeaponSlot.get_children():
+		child.free()  # instantly removes
+
 	var weapon = weapon_scene.instantiate()
-	#if is_ranged_weapon:
-		#weapon.rotation = deg_to_rad(-90)
-	
+
+	if is_ranged_weapon:
+		weapon.rotation = deg_to_rad(-46)
+
 	%WeaponSlot.add_child(weapon)
 
 

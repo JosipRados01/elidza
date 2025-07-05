@@ -3,7 +3,7 @@ extends Node2D
 @export var bullet_scene: PackedScene
 @export var fire_point: Node2D
 @export var orientation_point: Node2D
-@export var cooldown := 0.3
+@export var cooldown := 0.6
 
 var cooldown_timer := 0.0
 
