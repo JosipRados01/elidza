@@ -13,7 +13,11 @@ var facing_right = false
 
 @onready var player = get_node("/root/Game/Player")
 
-#func _ready():
+func _ready():
+	
+	#add to enemy group
+	add_to_group("enemies")
+
 	#%KlosarDetektor.owner = self
 	#%KlosarDetektor.monitoring = true
 	#%KlosarDetektor.monitorable = true

@@ -12,12 +12,12 @@ var wave_timer: Timer
 var enemy_defs = {
 	"klosar": {
 		"cost": 5,
-		"weight": 50,
+		"weight": 40,
 		"scene": preload("res://Neprijatelj.tscn")
 	},
 	"dasher": {
 		"cost": 10,
-		"weight": 50,
+		"weight": 40,
 		"scene": preload("res://dasher_neprijatelj.tscn")
 	}
 }

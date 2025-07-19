@@ -56,6 +56,7 @@ theme_override_styles/background = SubResource("StyleBoxFlat_c1emj")
 theme_override_styles/fill = SubResource("StyleBoxFlat_6ymjr")
 value = 100.0
 show_percentage = false
+metadata/_edit_use_anchors_ = true
 
 [node name="DashTimer" type="Timer" parent="."]
 wait_time = 5.0

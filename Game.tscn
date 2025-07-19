@@ -30,6 +30,7 @@ size = Vector2(10715, 230)
 
 [node name="Game" type="Node2D"]
 y_sort_enabled = true
+rotation = -0.000839585
 script = ExtResource("1_sb48q")
 
 [node name="Player" parent="." instance=ExtResource("1_xkndl")]

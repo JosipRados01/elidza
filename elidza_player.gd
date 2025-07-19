@@ -97,6 +97,7 @@ func swap_weapons():
 	var letva = preload("res://letva.tscn")
 	var pistolj = preload("res://pistolj.tscn")
 	var pumparica = preload("res://pumparica.tscn")
+	var uzi = preload("res://uzi.tscn")
 	
 	var meleeWeapon
 	if GameData.player_stats.current_melee_weapon == 'noz':
@@ -109,6 +110,8 @@ func swap_weapons():
 		rangedWeapon = pracka
 	elif GameData.player_stats.current_ranged_weapon == "pumparica":
 		rangedWeapon = pumparica
+	elif GameData.player_stats.current_ranged_weapon == "uzi":
+		rangedWeapon = uzi
 	else:
 		rangedWeapon = pistolj
 	

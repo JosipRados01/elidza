@@ -25,7 +25,7 @@ const BASE_STATS = {
 	"ranged_knockback": 200,
 	"reload_speed": 1.0,
 	"bullet_speed": 1.0,
-	"current_ranged_weapon": "pumparica",
+	"current_ranged_weapon": "pistolj",
 	"ema_burger_heal": 30,
 	"amer_spid_duration": 12,
 	"movement_speed": 100 
@@ -53,11 +53,14 @@ var player_stats = {
 var BASE_RUN_DATA = {
 	"klosara_ubijeno": 0,
 	"dashera_ubijeno": 0,
+	"pucaca_ubijeno": 0,
 	"valova_prosao": 0
 }
+
 var run_data = {
 	"klosara_ubijeno": 0,
 	"dashera_ubijeno": 0,
+	"pucaca_ubijeno": 0,
 	"valova_prosao": 0
 }
 

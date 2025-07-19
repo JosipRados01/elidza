@@ -26,6 +26,20 @@ func _ready():
 	LevelUpManager.setup(uiLayer)
 	
 	spawn_pigeons(30)
+	spawn_tarik()
+	
+
+func spawn_tarik():
+	var tarik_scene = preload("res://pucac_neprijatelj.tscn")
+	var tarik = tarik_scene.instantiate()
+
+	var player = get_node("/root/Game/Player")
+	var spawn_position = player.global_position + Vector2(400, 0)  # 200 pixels to the right
+
+	tarik.global_position = spawn_position
+	get_tree().current_scene.add_child(tarik)
+
+
 func spawn_pigeons(count: int) -> void:
 	for i in range(count):
 		var pigeon = PIGEON_SCENE.instantiate()

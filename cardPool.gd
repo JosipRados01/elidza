@@ -122,6 +122,18 @@ var cards = [
 		"description": "Promjeni dalekometno oruzje na pistolj",
 		"apply": swapRangedToPistolj
 	},
+	{
+		"id": "pumparica",
+		"name": "Raspad sistema",
+		"description": "Promjeni dalekometno oruzje na pumparicu",
+		"apply": swapRangedToPumparica
+	},
+	{
+		"id": "uzi",
+		"name": "Mali guzi vert",
+		"description": "Promjeni dalekometno oruzje na uzi",
+		"apply": swapRangedToUzi
+	},
 ]
 
 
@@ -202,6 +214,12 @@ func swapRangedToPracka():
 
 func swapRangedToPistolj():
 	GameData.player.weapon_change("pistolj", true)
+
+func swapRangedToPumparica():
+	GameData.player.weapon_change("pumparica", true)
+
+func swapRangedToUzi():
+	GameData.player.weapon_change("uzi", true)
 
 #func healBoostUp():
 	#GameData.player_stats["ema_burger_heal"] += 10

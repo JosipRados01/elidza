@@ -35,6 +35,10 @@ func _ready():
 	flank_sign = 1.0 if randf() > 0.5 else -1.0
 	dash_timer.wait_time = POSITIONING_DURATION
 	dash_timer.start()
+	
+	#add to enemy group
+	add_to_group("enemies")
+
 
 func _on_DashTimer_timeout():
 	if state == State.POSITIONING:
