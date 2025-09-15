@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://xifapfjx03cv"]
+[gd_scene load_steps=12 format=3 uid="uid://xifapfjx03cv"]
 
 [ext_resource type="Script" uid="uid://51jn4yjol6h1" path="res://pucac_sprite.gd" id="1_7xnhn"]
 [ext_resource type="Texture2D" uid="uid://dqxomo1555hlw" path="res://josip lik/tijelo.png" id="2_j0jsh"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://b5bn7onmr68by" path="res://josip lik/pistolj.png" id="4_qj3gv"]
 [ext_resource type="Texture2D" uid="uid://cpeva2ovdov2e" path="res://josip lik/Tarik_prozirni.png" id="5_i7l6m"]
 [ext_resource type="AudioStream" uid="uid://b77exq3jpstio" path="res://sounds/slash1.mp3" id="6_4wkia"]
+[ext_resource type="Texture2D" uid="uid://cj135scv72puj" path="res://golub/din.png" id="6_j0jsh"]
 
 [sub_resource type="Animation" id="Animation_kn3va"]
 length = 0.001
@@ -282,7 +283,7 @@ _data = {
 script = ExtResource("1_7xnhn")
 
 [node name="Tijelo" type="Sprite2D" parent="."]
-self_modulate = Color(0.288164, 0.340254, 0.068327, 1)
+self_modulate = Color(0.0736138, 0.203805, 0.403006, 1)
 position = Vector2(-3, -86)
 scale = Vector2(0.145, 0.138206)
 texture = ExtResource("2_j0jsh")
@@ -290,7 +291,7 @@ offset = Vector2(6.89655, -305.938)
 
 [node name="LijevaRuka" type="Sprite2D" parent="Tijelo"]
 unique_name_in_owner = true
-self_modulate = Color(0.265573, 0.317129, 0.0594433, 1)
+self_modulate = Color(0.0745098, 0.203922, 0.403922, 1)
 position = Vector2(-127.022, -572.543)
 scale = Vector2(2.91576, 2.09831)
 texture = ExtResource("3_kn3va")
@@ -301,6 +302,7 @@ position = Vector2(-3.74211, 210.042)
 rotation = -0.000460307
 
 [node name="Pistolj" type="Sprite2D" parent="Tijelo/LijevaRuka/WeaponSlot"]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(-10.699, 33.9674)
 rotation = -1.52404
 scale = Vector2(0.785969, 0.590152)
@@ -312,27 +314,33 @@ unique_name_in_owner = true
 position = Vector2(-130.573, -46.0396)
 
 [node name="glava" type="Sprite2D" parent="Tijelo"]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(5.16608, -639.709)
 scale = Vector2(1.63837, 1.63837)
 texture = ExtResource("5_i7l6m")
 offset = Vector2(-4.37684, -131.232)
 
+[node name="Din" type="Sprite2D" parent="Tijelo/glava"]
+position = Vector2(34.7314, -157.17)
+scale = Vector2(1.02078, 1.02078)
+texture = ExtResource("6_j0jsh")
+
 [node name="DesnaRuka" type="Sprite2D" parent="Tijelo"]
-self_modulate = Color(0.241816, 0.289538, 0.0511073, 1)
+self_modulate = Color(0.0745098, 0.203922, 0.403922, 1)
 position = Vector2(189.777, -572.806)
 scale = Vector2(2.62724, 2.19479)
 texture = ExtResource("3_kn3va")
 offset = Vector2(3.2967, 95.6044)
 
 [node name="lijevaNoga" type="Sprite2D" parent="Tijelo"]
-self_modulate = Color(0.158472, 0.158472, 0.158472, 1)
+self_modulate = Color(0.776471, 0.643137, 0, 1)
 position = Vector2(-34.0715, 11.167)
 scale = Vector2(2.61558, 2.32744)
 texture = ExtResource("3_kn3va")
 offset = Vector2(-7.40741, 133.333)
 
 [node name="DesnaNoga" type="Sprite2D" parent="Tijelo"]
-self_modulate = Color(0.151276, 0.151276, 0.151276, 1)
+self_modulate = Color(0.777251, 0.642712, 0, 1)
 position = Vector2(103.887, 10.451)
 scale = Vector2(2.78858, 2.35156)
 texture = ExtResource("3_kn3va")

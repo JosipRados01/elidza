@@ -21,7 +21,7 @@ func shoot():
 	if not target:
 		return
 
-	var bullet_scene = preload("res://metak.tscn")
+	var bullet_scene = preload("res://rasengan_proektil.tscn")
 	var bullet = bullet_scene.instantiate()
 	get_tree().current_scene.add_child(bullet)
 

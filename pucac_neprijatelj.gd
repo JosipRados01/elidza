@@ -7,10 +7,10 @@ var move_speed := 300
 var retreat_speed := 400
 var shoot_cooldown := 2
 
-const RETREAT_DISTANCE := 700.0
-const SHOOT_ZONE_MIN := 300.0
+const RETREAT_DISTANCE := 400.0
+const SHOOT_ZONE_MIN := 200.0
 const SHOOT_ZONE_MAX := 1500.0
-const APPROACH_DISTANCE := 800.0
+const APPROACH_DISTANCE := 700.0
 
 # === INTERNAL ===
 var facing_right := false
