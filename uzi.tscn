@@ -1,10 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://bc8443qwd2blp"]
+[gd_scene load_steps=7 format=3 uid="uid://bc8443qwd2blp"]
 
 [ext_resource type="Script" uid="uid://ddqwojvcuq6vo" path="res://uzi.gd" id="1_2ksso"]
 [ext_resource type="Texture2D" uid="uid://bmfqsax5ml6ku" path="res://josip lik/pracka.png" id="2_fbqfb"]
 [ext_resource type="Texture2D" uid="uid://b5bn7onmr68by" path="res://josip lik/pistolj.png" id="3_jk0cb"]
 [ext_resource type="Texture2D" uid="uid://bdoojgib00c2" path="res://josip lik/pumparica.png" id="4_3vosv"]
 [ext_resource type="Texture2D" uid="uid://8k3yq4eyybct" path="res://josip lik/uzi.png" id="5_wipdu"]
+
+[sub_resource type="Curve" id="Curve_2ksso"]
+_data = [Vector2(0, 0.755188), 0.0, 0.0, 0, 0, Vector2(0.620061, 0.796823), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [node name="Uzi" type="Node2D"]
 script = ExtResource("1_2ksso")
@@ -42,3 +46,24 @@ scale = Vector2(0.763698, 0.763698)
 unique_name_in_owner = true
 position = Vector2(-138.109, -55)
 scale = Vector2(0.763698, 0.763698)
+
+[node name="muzzleFlash" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+self_modulate = Color(0.804014, 0.712678, 0, 1)
+position = Vector2(267, -50)
+emitting = false
+amount = 13
+lifetime = 0.2
+explosiveness = 0.25
+randomness = 0.6
+lifetime_randomness = 0.4
+local_coords = true
+emission_shape = 1
+emission_sphere_radius = 13.8
+direction = Vector2(100, 0)
+gravity = Vector2(0, 80)
+initial_velocity_min = 954.3
+initial_velocity_max = 954.3
+scale_amount_min = 3.0
+scale_amount_max = 10.0
+scale_amount_curve = SubResource("Curve_2ksso")

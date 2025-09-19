@@ -23,7 +23,7 @@ var current_enemy = null
 
 @onready var player = get_node("/root/Game/Player")
 @onready var sprite = %"Pucac"
-@onready var health_bar = %HealthBar
+#@onready var health_bar = %HealthBar
 
 var flank_sign := 1.0
 var strafe_flip_timer := Timer.new()

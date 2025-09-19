@@ -37,6 +37,8 @@ func start_burst():
 	burst_shots_left = burst_size
 	cooldown_timer = cooldown / GameData.player_stats.reload_speed
 	burst_timer.start()
+	%muzzleFlash.emitting = true
+
 
 func _on_burst_timer_timeout():
 	if burst_shots_left > 0:
@@ -45,6 +47,8 @@ func _on_burst_timer_timeout():
 	else:
 		burst_timer.stop()
 		is_bursting = false
+		%muzzleFlash.emitting = false
+		
 
 func shoot():
 	var bullet = bullet_scene.instantiate()
@@ -61,3 +65,4 @@ func shoot():
 	bullet.direction = direction
 	bullet.speed *= speed_multiplier  # Assumes bullet has a `speed` variable
 	bullet.rotation = direction.angle()
+	

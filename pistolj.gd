@@ -21,6 +21,7 @@ func _process(delta):
 		cooldown_timer = cooldown / GameData.player_stats.reload_speed
 
 func shoot():
+	%muzzleFlash.emitting = true
 	var bullet = bullet_scene.instantiate()
 	get_tree().current_scene.add_child(bullet)
 
