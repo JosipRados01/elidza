@@ -19,6 +19,7 @@ config/icon="res://assets/textures/ui/icon.svg"
 
 GameData="*res://scripts/systems/gameData.gd"
 LevelUpManager="*res://scripts/systems/levelUpManager.gd"
+WeaponRegistry="*res://scripts/systems/weaponRegistry.gd"
 
 [display]
 

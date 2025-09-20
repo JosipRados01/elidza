@@ -1,39 +1,55 @@
 
-# Weapon.gd
-extends Node2D
+class_name MeleeWeapon
+extends BaseWeapon
 
-#signal hit_enemy(enemy_node: Node, damage: float)
+@export var hitbox_area: Area2D
+@export var hitbox_collision: CollisionShape2D
+@export var sfx_hit: AudioStreamPlayer2D
 
+func _ready():
+	super._ready()
+	if hitbox_area:
+		hitbox_area.connect("area_entered", Callable(self, "_on_hitbox_area_entered"))
 
-func _on_hitbox_area_entered(body) -> void:
-	on_hit(body)
+func setup_weapon():
+	super.setup_weapon()
+	if not hitbox_area:
+		hitbox_area = $HitBox
+	if not hitbox_collision:
+		hitbox_collision = $HitBox/HitBoxCollision
+	if not sfx_hit:
+		sfx_hit = $sfx_hit1
 
+func _on_hitbox_area_entered(area: Area2D):
+	var enemy = area.get_parent()
+	if enemy and enemy.has_method("take_damage"):
+		on_hit(enemy)
 
 func on_hit(enemy):
-	$sfx_hit1.pitch_scale = randf_range(0.8, 1.1)
-	$sfx_hit1.play()
-	var damage = GameData.player_stats.melee_damage
-	var knockback_ammount = GameData.player_stats.melee_knockback
-	if enemy.has_method("take_damage"):
-		
-		enemy.take_damage(damage, enemy.global_position.direction_to(global_position), knockback_ammount)
-	#emit_signal("hit_enemy", enemy, damage)
+	play_sound(sfx_hit)
+	
+	var damage = get_effective_damage()
+	var knockback_direction = (enemy.global_position - global_position).normalized()
+	var knockback_amount = get_effective_knockback()
+	
+	enemy.take_damage(damage, knockback_direction, knockback_amount)
 
-@onready var hitbox = $HitBox/HitBoxCollision
-func _ready() -> void:
-	$HitBox.connect("area_entered", Callable(self, "_on_hitbox_area_entered"))
+func get_effective_damage() -> float:
+	return GameData.player_stats.melee_damage
 
-#@onready var debug_rect = %is_disabled  # ColorRect for visualizing hitbox
-
-
-
-#func _ready() -> void:
-	#debug_rect.visible = false  # or .hide() if preferred
+func get_effective_knockback() -> float:
+	return GameData.player_stats.melee_knockback
 
 func enable_hitbox():
-	hitbox.disabled = false
-	#debug_rect.visible = true  # or .show()
+	if hitbox_collision:
+		hitbox_collision.disabled = false
 
 func disable_hitbox():
-	hitbox.disabled = true
-	#debug_rect.visible = false  # or .hide()
+	if hitbox_collision:
+		hitbox_collision.disabled = true
+
+# Override attack for melee weapons - triggered by animation
+func attack():
+	# Melee attacks are triggered by player animation system
+	# The hitbox enabling/disabling is handled by animation frames
+	pass

@@ -1,0 +1,130 @@
+# Elidza - Godot Game Development Instructions
+
+## Project Overview
+Elidza is a top-down survival action game built in Godot 4.4 featuring a player character fighting waves of enemies with upgradeable weapons and stats. The game uses a roguelike progression system with persistent upgrades between runs.
+
+## Architecture Patterns
+
+### Core Systems Architecture
+- **GameData** (`scripts/systems/gameData.gd`): Global autoload singleton managing player stats, upgrades, currency, and run data
+- **LevelUpManager** (`scripts/systems/levelUpManager.gd`): Handles level-up UI and card selection system
+- **CardPool** (`scripts/systems/cardPool.gd`): Manages upgrade cards with descriptive Bosnian names and effect functions
+
+### Scene/Script Organization
+```
+scenes/               # .tscn scene files
+├── components/       # Reusable components (dasher, pucac sprites)  
+├── enemies/          # Enemy scene instances
+├── levels/           # Game levels (main Game.tscn)
+├── player/           # Player character scenes
+├── ui/               # User interface screens
+└── weapons/          # Weapon scene files
+
+scripts/              # .gd script files (mirrors scenes/ structure)
+├── systems/          # Core game systems and managers
+├── player/           # Player behavior and controls  
+├── enemies/          # Enemy AI and behaviors
+├── weapons/          # Weapon mechanics
+└── ui/               # UI controllers
+```
+
+### Key Conventions
+
+#### Weapon System Architecture
+- **BaseWeapon**: Abstract base class with common functionality (cooldown, damage, effects)
+- **RangedWeapon**: Extends BaseWeapon, handles bullets, burst fire, spread patterns
+- **MeleeWeapon**: Extends BaseWeapon, handles hitboxes and knockback
+- **WeaponRegistry**: Autoload singleton managing weapon scenes and metadata
+- Weapon swapping via `WeaponRegistry.get_weapon_scene(weapon_name)` instead of hardcoded paths
+- Stats integration: `get_effective_damage()` pulls from `GameData.player_stats`
+
+#### Enemy Behavior Pattern
+- All enemies extend `CharacterBody2D` and join `"enemies"` group
+- Standard AI: chase player with repulsion-based separation (`get_repulsion_vector()`)
+- Perspective scaling system: enemies scale based on Y position (92-1140 range, 0.8-2.5 scale)
+- Death tracking in `GameData.run_data` (e.g., `klosara_ubijeno`, `dashera_ubijeno`)
+
+#### Player Stats & Upgrades
+```gdscript
+# Stats are calculated in apply_upgrades(), never modify BASE_STATS directly
+GameData.player_stats.health = BASE_STATS.health + (upgrades.max_hp * 20)
+GameData.player_stats.melee_speed = BASE_STATS.melee_speed * pow(1.10, upgrades.melee_weapon_level)
+```
+
+#### Input System
+- Movement: WASD (`move_left`, `move_right`, `move_up`, `move_down`)  
+- Attack: Left mouse (`attack`)
+- Weapon swap: Right mouse (`swap_weapons`)
+- Y-axis movement artificially slowed (`direction.y *= 0.6`) for game feel
+
+### Critical Development Patterns
+
+#### Scaling & Perspective
+- Universal perspective scaling for Y-position depth: `lerp(min_scale, max_scale, (y - min_y) / (max_y - min_y))`
+- Applied to player, enemies, and spawned objects like pigeons
+- Y bounds: 92-1140, typical scale ranges: 0.8-2.5
+
+#### Audio Integration  
+- Sound effects stored in `assets/audio/sfx/` with `.mp3.import` files
+- Randomized pitch/volume: `pitch_scale = randf_range(0.95, 1.05)`
+- Death sounds duplicated and added to scene tree to persist after enemy cleanup
+
+#### Scene Node Referencing
+Use `%NodeName` syntax for unique name references instead of `$NodeName`:
+```gdscript
+%PlayerHealthBar.value = health  # Preferred
+%KlosarDetektor.monitoring = true  # Reliable across scene structure changes
+```
+
+#### Collision Layer System
+Godot's physics layers are used for entity interaction and damage systems:
+- **Layer 1 (2^0 = 1)**: Not used
+- **Layer 2 (2^1 = 2)**: Enemy CharacterBody2D collision (movement/physics)
+- **Layer 3 (2^2 = 4)**: Player movement collision
+- **Layer 9 (2^8 = 256)**: Enemy hurtboxes (receive damage from player attacks)
+- **Layer 10 (2^9 = 512)**: Enemy detection areas (for enemy-to-enemy repulsion)
+
+**Common Collision Patterns:**
+```gdscript
+# Player bullets: hit enemy hurtboxes only
+collision_layer = 0, collision_mask = 256
+
+# Enemy CharacterBody2D: collide with walls and player
+collision_layer = 2, collision_mask = 12  # (4 + 8 = walls + player)
+
+# Enemy hurtboxes: receive damage from player weapons
+collision_layer = 256, collision_mask = 0
+
+# Melee weapon hitboxes: hit enemy hurtboxes
+collision_layer = 0, collision_mask = 256
+```
+
+#### Run-Based Progression
+- Currency earned from kills: `klosara_ubijeno * 3 + dashera_ubijeno * 5`
+- Persistent upgrades cost scaling: `base_cost + (current_level * multiplier)`
+- XP system with exponential requirements: `xp_needed *= 1.2` per level
+
+### Development Workflow
+
+#### Adding New Enemies
+1. Create scene in `scenes/enemies/`, script in `scripts/enemies/`
+2. Extend `CharacterBody2D`, add to `"enemies"` group in `_ready()`
+3. Implement `take_damage(damage, knockback_direction, knockback_amount)`
+4. Add death tracking variable to `GameData.run_data` and `BASE_RUN_DATA`
+5. Include perspective scaling and repulsion-based movement
+
+#### Adding New Weapons
+1. Create scene in `scenes/weapons/`, script extending `RangedWeapon` or `MeleeWeapon`
+2. Override `setup_weapon()` to configure weapon properties (damage, cooldown, burst, spread)
+3. Register in `WeaponRegistry.weapon_data` with scene path and type
+4. Add to `GameData.BASE_STATS.current_*_weapon` options if needed
+5. Create upgrade card in `CardPool` using `swap_to_weapon(weapon_name)`
+
+#### Godot-Specific Practices
+- Use `call_deferred()` for scene changes and node operations that need to wait for physics
+- Autoload singletons (`GameData`, `LevelUpManager`) for cross-scene persistence  
+- `queue_free()` enemies after death, but duplicate audio nodes to persist sounds
+- Prefer `get_tree().current_scene.add_child()` for runtime spawning
+
+### Local Cultural Context
+Game features Bosnian cultural references in card names and descriptions (e.g., "Ćevap S Vezom", "Baščaršijska Oštrica"). When adding content, maintain this local flavor and humor style.

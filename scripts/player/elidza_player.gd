@@ -92,33 +92,20 @@ func _physics_process(delta: float) -> void:
 		#josip.stop_walk_sound()
 
 func swap_weapons():
-	var noz = preload("res://assets/textures/characters/player/noz.tscn")
-	var pracka = preload("res://scenes/weapons/pracka.tscn")
-	var letva = preload("res://scenes/weapons/letva.tscn")
-	var pistolj = preload("res://scenes/weapons/pistolj.tscn")
-	var pumparica = preload("res://scenes/weapons/pumparica.tscn")
-	var uzi = preload("res://scenes/weapons/uzi.tscn")
+	var current_melee = GameData.player_stats.current_melee_weapon
+	var current_ranged = GameData.player_stats.current_ranged_weapon
 	
-	var meleeWeapon
-	if GameData.player_stats.current_melee_weapon == 'noz':
-		meleeWeapon = noz
-	else:
-		meleeWeapon = letva
+	var melee_weapon_scene = WeaponRegistry.get_weapon_scene(current_melee)
+	var ranged_weapon_scene = WeaponRegistry.get_weapon_scene(current_ranged)
 	
-	var rangedWeapon
-	if GameData.player_stats.current_ranged_weapon == "pracka":
-		rangedWeapon = pracka
-	elif GameData.player_stats.current_ranged_weapon == "pumparica":
-		rangedWeapon = pumparica
-	elif GameData.player_stats.current_ranged_weapon == "uzi":
-		rangedWeapon = uzi
-	else:
-		rangedWeapon = pistolj
+	if not melee_weapon_scene or not ranged_weapon_scene:
+		push_error("Failed to load weapon scenes")
+		return
 	
 	if using_ranged_weapon:
-		josip.equip_weapon(meleeWeapon, false)
+		josip.equip_weapon(melee_weapon_scene, false)
 	else:
-		josip.equip_weapon(rangedWeapon, true)
+		josip.equip_weapon(ranged_weapon_scene, true)
 	
 	using_ranged_weapon = !using_ranged_weapon
 

@@ -25,7 +25,7 @@ const BASE_STATS = {
 	"ranged_knockback": 200,
 	"reload_speed": 1.0,
 	"bullet_speed": 1.0,
-	"current_ranged_weapon": "uzi",
+	"current_ranged_weapon": "pixel_pistol",
 	"ema_burger_heal": 30,
 	"amer_spid_duration": 12,
 	"movement_speed": 100 

@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3 uid="uid://l87g8f6e72e2"]
+
+[ext_resource type="Script" uid="uid://dn8br2uijkexk" path="res://scripts/weapons/pixel_shotgun.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b20yttvjwxmjg" path="res://assets/textures/characters/player/weaponSprites/pixel_shotgun.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://bv8m2vxb8n5kh" path="res://scenes/weapons/pixel_pellet.tscn" id="3"]
+
+[sub_resource type="Gradient" id="Gradient_1hdlc"]
+colors = PackedColorArray(1, 0.8, 0.4, 1, 1, 0.4, 0, 0)
+
+[node name="PixelShotgun" type="Node2D"]
+scale = Vector2(3.5, 3.5)
+script = ExtResource("1")
+bullet_scene = ExtResource("3")
+
+[node name="FirePoint" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(84, -14)
+
+[node name="OrientationPoint" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-43, -14)
+
+[node name="MuzzleFlash" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(84, -14)
+emitting = false
+amount = 35
+lifetime = 0.3
+one_shot = true
+speed_scale = 2.5
+explosiveness = 1.0
+randomness = 0.7
+lifetime_randomness = 0.4
+local_coords = true
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 200.0
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_amount_min = 5.0
+scale_amount_max = 10.0
+color_ramp = SubResource("Gradient_1hdlc")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(20, -6)
+scale = Vector2(4, 4)
+texture = ExtResource("2")

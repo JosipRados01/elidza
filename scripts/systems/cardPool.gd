@@ -111,10 +111,22 @@ var cards = [
 		"apply": swapMeleeToNoz
 	},
 	{
+		"id": "pixel_shotgun",
+		"name": "Pixel Pumparica",
+		"description": "Digitalna pumparica s rasponom",
+		"apply": swapRangedToPixelShotgun
+	},
+	{
 		"id": "pracka",
 		"name": "E reko STAE",
 		"description": "Promjeni dalekometno oruzje na pracku",
 		"apply": swapRangedToPracka
+	},
+	{
+		"id": "pixel_pistol",
+		"name": "Pixel Pištolj",
+		"description": "Moderan digitalni pištolj",
+		"apply": swapRangedToPixelPistol
 	},
 	{
 		"id": "pistolj",
@@ -209,6 +221,12 @@ func swapMeleeToLetva():
 func swapMeleeToNoz():
 	GameData.player.weapon_change("noz", false)
 
+func swapRangedToPixelPistol():
+	GameData.player.weapon_change("pixel_pistol", true)
+
+func swapRangedToPixelShotgun():
+	GameData.player.weapon_change("pixel_shotgun", true)
+
 func swapRangedToPracka():
 	GameData.player.weapon_change("pracka", true)
 
@@ -220,6 +238,11 @@ func swapRangedToPumparica():
 
 func swapRangedToUzi():
 	GameData.player.weapon_change("uzi", true)
+
+# Generic weapon swap function for easier extension
+func swap_to_weapon(weapon_name: String):
+	var is_ranged = WeaponRegistry.is_ranged_weapon(weapon_name)
+	GameData.player.weapon_change(weapon_name, is_ranged)
 
 #func healBoostUp():
 	#GameData.player_stats["ema_burger_heal"] += 10
