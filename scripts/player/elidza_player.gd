@@ -1,0 +1,153 @@
+extends CharacterBody2D
+
+var health;
+var max_health;
+var regeneration_rate = 2
+var DAMAGE_RATE = 30.0
+var facing_right := true
+var using_ranged_weapon := true
+var josip
+signal health_depleated
+
+var is_attacking = false
+
+func _ready() -> void:
+	josip = $Josip_lik
+	swap_weapons()
+	health = GameData.player_stats.health
+	max_health = GameData.player_stats.health
+	%PlayerHealthBar.max_value = max_health
+	%PlayerHealthBar.value = health 
+	GameData.player = self #init a reference to the player in the GameData
+
+
+
+func _physics_process(delta: float) -> void:
+	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# Uspori kretanje po y osi
+	direction.y *= 0.6
+	# Normalizuj ako je neophodno da izbjegneš dijagonalnu prednost
+	if direction.length() > 1:
+		direction = direction.normalized()
+	
+	velocity = direction * 800
+	move_and_slide()
+	
+	# Perspektivno skaliranje po Y osi
+	var min_y = 92.0  # gornja granica mape
+	var max_y = 1140.0  # donja granica mape
+	var min_scale = 0.8
+	var max_scale = 1.5
+
+	var player_sprite = %Josip_lik
+	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
+	var new_scale = lerp(min_scale, max_scale, t)
+
+	var scale_x
+	if facing_right: 
+		scale_x = new_scale 
+	else: 
+		scale_x	= -new_scale
+	
+	player_sprite.scale.x = scale_x
+	player_sprite.scale.y = new_scale	
+	
+	var mouse_pos = get_global_mouse_position()
+	if mouse_pos.x > global_position.x and !facing_right:
+		facing_right = true
+		player_sprite.scale.x *= -1
+	elif mouse_pos.x < global_position.x and facing_right:
+		facing_right = false
+		player_sprite.scale.x *= -1
+	
+	if using_ranged_weapon:
+		josip.point_hands_toward_mouse(facing_right)
+	
+	# heal the player slowly if hurt
+	if health < 100:
+		health += regeneration_rate * delta
+		%PlayerHealthBar.value = health
+
+	if is_attacking:
+		return  # Skip animation updates while attacking
+
+	if Input.is_action_just_pressed("swap_weapons"):
+		swap_weapons()
+	
+	if Input.is_action_just_pressed("attack") and using_ranged_weapon == false:
+		is_attacking = true
+		#attack_nearby_enemies(DAMAGE_RATE)
+		josip.play_attack_animation()
+	elif velocity.length() > 0:
+		if using_ranged_weapon:
+			josip.play_ranged_walk_animation()
+		else:
+			josip.play_walk_animation()
+		josip.play_walk_sound()
+	else:
+		if using_ranged_weapon:
+			josip.play_ranged_idle_animation()
+		else:
+			josip.play_idle_animation()
+		#josip.stop_walk_sound()
+
+func swap_weapons():
+	var noz = preload("res://assets/textures/characters/player/noz.tscn")
+	var pracka = preload("res://scenes/weapons/pracka.tscn")
+	var letva = preload("res://scenes/weapons/letva.tscn")
+	var pistolj = preload("res://scenes/weapons/pistolj.tscn")
+	var pumparica = preload("res://scenes/weapons/pumparica.tscn")
+	var uzi = preload("res://scenes/weapons/uzi.tscn")
+	
+	var meleeWeapon
+	if GameData.player_stats.current_melee_weapon == 'noz':
+		meleeWeapon = noz
+	else:
+		meleeWeapon = letva
+	
+	var rangedWeapon
+	if GameData.player_stats.current_ranged_weapon == "pracka":
+		rangedWeapon = pracka
+	elif GameData.player_stats.current_ranged_weapon == "pumparica":
+		rangedWeapon = pumparica
+	elif GameData.player_stats.current_ranged_weapon == "uzi":
+		rangedWeapon = uzi
+	else:
+		rangedWeapon = pistolj
+	
+	if using_ranged_weapon:
+		josip.equip_weapon(meleeWeapon, false)
+	else:
+		josip.equip_weapon(rangedWeapon, true)
+	
+	using_ranged_weapon = !using_ranged_weapon
+
+func weapon_change(weapon_name: String, is_ranged: bool):
+	if is_ranged:
+		GameData.player_stats.current_ranged_weapon = weapon_name
+	else:
+		GameData.player_stats.current_melee_weapon = weapon_name
+
+	swap_weapons()  # unequip
+	swap_weapons()  # equip new one
+
+func take_damage(damage):
+	health -= damage
+	josip.play_hurt_sound()
+	#flash_red()
+	
+	if health < 1:
+		health_depleated.emit()
+	
+	%PlayerHealthBar.value = health
+
+func flash_red():
+	for child in get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 0.6, 0.6)  # Flash red
+
+	await get_tree().create_timer(0.08).timeout  # wait briefly
+
+	for child in get_children():
+		if child is Sprite2D:
+			child.modulate = Color(1, 1, 1)  # Reset to normal

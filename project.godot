@@ -13,12 +13,12 @@ config_version=5
 config/name="Elidza"
 run/main_scene="uid://h45ujo7tcp3l"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/textures/ui/icon.svg"
 
 [autoload]
 
-GameData="*res://gameData.gd"
-LevelUpManager="*res://levelUpManager.gd"
+GameData="*res://scripts/systems/gameData.gd"
+LevelUpManager="*res://scripts/systems/levelUpManager.gd"
 
 [display]
 

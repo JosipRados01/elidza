@@ -1,11 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://h1yqh3a35n7d"]
-
-[ext_resource type="Texture2D" uid="uid://crkaxpodxye4n" path="res://golub/golub_desna_noga.png" id="1_jvyi1"]
-[ext_resource type="Texture2D" uid="uid://dh5rd1jm8hj8l" path="res://golub/golub_lijeva_noga.png" id="2_vcwpm"]
-[ext_resource type="Texture2D" uid="uid://2sa2vcb3v7y1" path="res://golub/golub_desna_ruka.png" id="3_heum5"]
-[ext_resource type="Texture2D" uid="uid://vpui7qjscnsp" path="res://golub/golub_tijelo.png" id="4_ty3ti"]
-[ext_resource type="Texture2D" uid="uid://bty6am2es1rya" path="res://golub/golub_glava.png" id="5_i0nk8"]
-[ext_resource type="Texture2D" uid="uid://dsjjxm6nsy1cb" path="res://golub/golub_lijeva_ruka.png" id="6_o00q7"]
+[gd_scene load_steps=6 format=3 uid="uid://hww7teskgt7s"]
 
 [sub_resource type="Animation" id="Animation_wbj68"]
 length = 0.001
@@ -709,32 +702,26 @@ position = Vector2(1, -356)
 
 [node name="GolubDesnaNoga" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(42, 271)
-texture = ExtResource("1_jvyi1")
 offset = Vector2(-25, -437)
 
 [node name="GolubLijevaNoga" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(-64, 263)
-texture = ExtResource("2_vcwpm")
 offset = Vector2(60, -440)
 
 [node name="GolubDesnaRuka" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(148, -151)
-texture = ExtResource("3_heum5")
 offset = Vector2(-162, -17)
 
 [node name="GolubTijelo" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(0, 2)
-texture = ExtResource("4_ty3ti")
 offset = Vector2(0, -160)
 
 [node name="GolubGlava" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(-1, -446)
-texture = ExtResource("5_i0nk8")
 offset = Vector2(-4, 284)
 
 [node name="GolubLijevaRuka" type="Sprite2D" parent="Tijelo_anchor"]
 position = Vector2(-204, -154)
-texture = ExtResource("6_o00q7")
 offset = Vector2(213, 25)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
