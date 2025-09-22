@@ -27,6 +27,7 @@ speed_scale = 1.5
 explosiveness = 0.1
 randomness = 0.3
 lifetime_randomness = 0.2
+local_coords = true
 direction = Vector2(-1, 0)
 spread = 15.0
 gravity = Vector2(0, 0)

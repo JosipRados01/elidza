@@ -36,6 +36,11 @@ var weapon_data = {
 		"type": "ranged",
 		"display_name": "Pixel M16"
 	},
+	"pixel_thompson": {
+		"scene_path": "res://scenes/weapons/pixel_thompson.tscn",
+		"type": "ranged",
+		"display_name": "Pixel Thompson"
+	},
 	"pistolj": {
 		"scene_path": "res://scenes/weapons/pistolj.tscn",
 		"type": "ranged", 
