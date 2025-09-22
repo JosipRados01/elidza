@@ -4,6 +4,8 @@ extends Area2D
 var direction := Vector2.ZERO
 
 func _ready():
+	# Join bullet group for easy cleanup
+	add_to_group("bullets")
 	connect("area_shape_entered", Callable(self, "_on_area_shape_entered"))
 
 func _physics_process(delta):

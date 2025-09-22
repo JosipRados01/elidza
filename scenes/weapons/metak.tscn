@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://c4iyr20m0su5h"]
 
-[ext_resource type="Script" path="res://scripts/weapons/metak.gd" id="1_dd1o8"]
+[ext_resource type="Script" uid="uid://x0i5xld2mehu" path="res://scripts/weapons/metak.gd" id="1_dd1o8"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dd1o8"]
 radius = 18.9991

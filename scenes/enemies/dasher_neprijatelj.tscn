@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://bvbsn73iv3p7u" path="res://scripts/enemies/dasher_neprijatelj.gd" id="1_s4ehl"]
 [ext_resource type="PackedScene" uid="uid://c0cukc5nxp0f6" path="res://scenes/components/dasher.tscn" id="2_n1jur"]
-[ext_resource type="Script" uid="uid://6mh22lxrajkv" path="res://scripts/components/neprijatelj_hurt_box.gd" id="3_s4ehl"]
+[ext_resource type="Script" path="res://scripts/components/neprijatelj_hurt_box.gd" id="3_s4ehl"]
 [ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://assets/audio/sfx/hit1.mp3" id="4_vcove"]
-[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://oof.mp3" id="5_bksm7"]
+[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://assets/audio/sfx/oof.mp3" id="5_bksm7"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3ympp"]
 radius = 19.0013

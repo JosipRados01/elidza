@@ -5,10 +5,10 @@
 [ext_resource type="AudioStream" uid="uid://cnph3g7gnn0iu" path="res://assets/audio/sfx/sand-wind-atmosphere.mp3" id="3_3mrqo"]
 [ext_resource type="Texture2D" uid="uid://b35vfs8526kxf" path="res://assets/textures/backgrounds/sebilj2.png" id="4_joorw"]
 [ext_resource type="Texture2D" uid="uid://0aiwjqisilar" path="res://assets/textures/backgrounds/sebilj_nocni.png" id="4_r0x5m"]
-[ext_resource type="Script" uid="uid://cnggadvi1j60e" path="res://scripts/systems/camera_2d.gd" id="5_r0x5m"]
+[ext_resource type="Script" path="res://scripts/systems/camera_2d.gd" id="5_r0x5m"]
 [ext_resource type="Texture2D" uid="uid://cjxl7kgpd5hjd" path="res://assets/textures/backgrounds/PozadinaSebilj.png" id="6_2vekm"]
 [ext_resource type="Texture2D" uid="uid://bjgenjhss1u20" path="res://assets/textures/backgrounds/sebiljUpscaled.png" id="7_2vekm"]
-[ext_resource type="Script" uid="uid://7ibhbm2w6g2b" path="res://scripts/systems/wave_manager.gd" id="8_joorw"]
+[ext_resource type="Script" uid="uid://dtvaehgiss1a3" path="res://scripts/systems/wave_manager.gd" id="8_joorw"]
 
 [sub_resource type="Curve2D" id="Curve2D_sb48q"]
 _data = {

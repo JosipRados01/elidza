@@ -117,6 +117,12 @@ var cards = [
 		"apply": swapRangedToPixelShotgun
 	},
 	{
+		"id": "pixel_ak",
+		"name": "Pixel AK-47",
+		"description": "Automatska puška s rafalom od 3 metka",
+		"apply": swapRangedToPixelAK
+	},
+	{
 		"id": "pracka",
 		"name": "E reko STAE",
 		"description": "Promjeni dalekometno oruzje na pracku",
@@ -226,6 +232,9 @@ func swapRangedToPixelPistol():
 
 func swapRangedToPixelShotgun():
 	GameData.player.weapon_change("pixel_shotgun", true)
+
+func swapRangedToPixelAK():
+	GameData.player.weapon_change("pixel_ak", true)
 
 func swapRangedToPracka():
 	GameData.player.weapon_change("pracka", true)

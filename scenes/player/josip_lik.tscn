@@ -5,10 +5,10 @@
 [ext_resource type="Texture2D" uid="uid://dxxfoes3skojs" path="res://assets/textures/characters/player/bliziUd.png" id="2_f0ady"]
 [ext_resource type="Texture2D" uid="uid://cccmxqni3hhl7" path="res://assets/textures/characters/player/nozNovi.png" id="4_0kovu"]
 [ext_resource type="Texture2D" uid="uid://d1yqswqewjifp" path="res://assets/textures/characters/player/josipnovi.png" id="5_0kovu"]
-[ext_resource type="Script" uid="uid://b3dxf0ixt2o8" path="res://scripts/weapons/weapon_slot.gd" id="5_7uus0"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_slot.gd" id="5_7uus0"]
 [ext_resource type="AudioStream" uid="uid://b77exq3jpstio" path="res://assets/audio/sfx/slash1.mp3" id="6_if1oo"]
 [ext_resource type="AudioStream" uid="uid://b2d7evx23h04g" path="res://assets/audio/sfx/slash2.mp3" id="7_swmna"]
-[ext_resource type="AudioStream" uid="uid://q0b5f661yp71" path="res://playerOof.mp3" id="9_7uus0"]
+[ext_resource type="AudioStream" uid="uid://q0b5f661yp71" path="res://assets/audio/sfx/playerOof.mp3" id="9_7uus0"]
 [ext_resource type="AudioStream" uid="uid://b3jqggo4s7gtw" path="res://assets/audio/sfx/footstep.mp3" id="9_of67q"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0kovu"]
@@ -889,7 +889,7 @@ offset = Vector2(0, 117.722)
 
 [node name="lijeva_ruka" type="Sprite2D" parent="Tijelo"]
 self_modulate = Color(0.901961, 0.768627, 0.639216, 1)
-position = Vector2(-178.983, -276.993)
+position = Vector2(-178.983, -276.994)
 scale = Vector2(2.04407, 1.91951)
 texture = ExtResource("2_f0ady")
 offset = Vector2(-10.6136, 110.127)

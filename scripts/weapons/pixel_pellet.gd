@@ -6,6 +6,8 @@ var direction := Vector2.ZERO
 @onready var trail = $Trail
 
 func _ready():
+	# Join bullet group for easy cleanup
+	add_to_group("bullets")
 	connect("area_shape_entered", Callable(self, "_on_area_shape_entered"))
 
 func set_direction(new_direction: Vector2):

@@ -26,6 +26,11 @@ var weapon_data = {
 		"type": "ranged",
 		"display_name": "Pixel Pumparica"
 	},
+	"pixel_ak": {
+		"scene_path": "res://scenes/weapons/pixel_ak.tscn",
+		"type": "ranged",
+		"display_name": "Pixel AK-47"
+	},
 	"pistolj": {
 		"scene_path": "res://scenes/weapons/pistolj.tscn",
 		"type": "ranged", 
