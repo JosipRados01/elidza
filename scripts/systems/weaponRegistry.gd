@@ -31,6 +31,11 @@ var weapon_data = {
 		"type": "ranged",
 		"display_name": "Pixel AK-47"
 	},
+	"pixel_m16": {
+		"scene_path": "res://scenes/weapons/pixel_m16.tscn",
+		"type": "ranged",
+		"display_name": "Pixel M16"
+	},
 	"pistolj": {
 		"scene_path": "res://scenes/weapons/pistolj.tscn",
 		"type": "ranged", 
