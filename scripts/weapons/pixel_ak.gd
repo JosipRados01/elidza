@@ -4,7 +4,7 @@ extends RangedWeapon
 func setup_weapon():
 	weapon_name = "pixel_ak"
 	base_damage = 22
-	base_cooldown = 0.4
+	base_cooldown = 0.6
 	burst_size = 3
 	burst_interval = 0.08
 	spread_angle_degrees = 3.0
