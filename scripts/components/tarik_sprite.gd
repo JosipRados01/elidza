@@ -16,8 +16,8 @@ func shoot_at_enemy():
 
 func shoot():
 	var speed_variation = 0.2
-	#get the enemy from the parent
-	var target = get_parent().current_enemy
+	# Get the enemy target from the parent
+	var target = get_parent().current_target
 	if not target:
 		return
 
@@ -41,7 +41,7 @@ func shoot():
 
 func get_any_enemy():
 	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy != self:
+		if enemy != get_parent():
 			return enemy
 	
 	return

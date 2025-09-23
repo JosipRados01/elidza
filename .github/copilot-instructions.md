@@ -13,7 +13,7 @@ Elidza is a top-down survival action game built in Godot 4.4 featuring a player 
 ### Scene/Script Organization
 ```
 scenes/               # .tscn scene files
-├── components/       # Reusable components (dasher, pucac sprites)  
+├── components/       # Reusable components (dasher, tarik sprites, Tarik companion)  
 ├── enemies/          # Enemy scene instances
 ├── levels/           # Game levels (main Game.tscn)
 ├── player/           # Player character scenes

@@ -30,11 +30,15 @@ func _ready():
 	
 
 func spawn_tarik():
-	var tarik_scene = preload("res://scenes/enemies/pucac_neprijatelj.tscn")
+	var tarik_scene = preload("res://scenes/components/tarik.tscn")
 	var tarik = tarik_scene.instantiate()
 
 	var player = get_node("/root/Game/Player")
-	var spawn_position = player.global_position + Vector2(400, 0)  # 200 pixels to the right
+	if not player:
+		print("ERROR: Player not found!")
+		return
+		
+	var spawn_position = player.global_position + Vector2(400, 0)
 
 	tarik.global_position = spawn_position
 	get_tree().current_scene.add_child(tarik)
@@ -60,7 +64,7 @@ func spawn_pigeons(count: int) -> void:
 
 
 func calculate_run_earnings():
-	print("klosara: ", GameData.run_data.klosara_ubijeno, "dashera: ", GameData.run_data.dashera_ubijeno )
+	print("klosara: ", GameData.run_data.klosara_ubijeno, "dashera: ", GameData.run_data.dashera_ubijeno)
 	var pare_kloshari = GameData.run_data.klosara_ubijeno * 3
 	var pare_dasheri = GameData.run_data.dashera_ubijeno * 5
 	var total = pare_kloshari + pare_dasheri

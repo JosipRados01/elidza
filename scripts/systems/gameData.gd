@@ -53,14 +53,12 @@ var player_stats = {
 var BASE_RUN_DATA = {
 	"klosara_ubijeno": 0,
 	"dashera_ubijeno": 0,
-	"pucaca_ubijeno": 0,
 	"valova_prosao": 0
 }
 
 var run_data = {
 	"klosara_ubijeno": 0,
 	"dashera_ubijeno": 0,
-	"pucaca_ubijeno": 0,
 	"valova_prosao": 0
 }
 
