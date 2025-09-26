@@ -298,18 +298,14 @@ offset = Vector2(-1.72413, 101.724)
 
 [node name="WeaponSlot" type="Marker2D" parent="Tijelo/LijevaRuka"]
 position = Vector2(-3.74211, 210.042)
-rotation = -0.000460307
+rotation = 1.59174
 
 [node name="Pistolj" type="Sprite2D" parent="Tijelo/LijevaRuka/WeaponSlot"]
-position = Vector2(-10.699, 33.9674)
-rotation = -1.52404
+position = Vector2(0.000706673, 0.747906)
+rotation = 3.14159
 scale = Vector2(0.785969, 0.590152)
 texture = ExtResource("4_qj3gv")
 flip_h = true
-
-[node name="fire_point" type="Marker2D" parent="Tijelo/LijevaRuka/WeaponSlot/Pistolj"]
-unique_name_in_owner = true
-position = Vector2(-130.573, -46.0396)
 
 [node name="glava" type="Sprite2D" parent="Tijelo"]
 position = Vector2(5.16608, -639.709)

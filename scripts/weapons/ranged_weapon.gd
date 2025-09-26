@@ -8,6 +8,9 @@ extends BaseWeapon
 @export var burst_interval: float = 0.1
 @export var speed_variation: float = 0.0
 
+# Set to true if this weapon is controlled by the player, false for AI companions
+@export var is_player_controlled: bool = true
+
 var is_bursting := false
 var burst_shots_left := 0
 var burst_timer: Timer
@@ -19,14 +22,16 @@ func _ready():
 	
 	# Setup burst timer
 	burst_timer = Timer.new()
-	burst_timer.wait_time = burst_interval
+	# Ensure burst_interval is always positive (minimum 0.01 seconds)
+	burst_timer.wait_time = max(burst_interval, 0.01)
 	burst_timer.one_shot = false
 	burst_timer.timeout.connect(_on_burst_timer_timeout)
 	add_child(burst_timer)
 
 func _process(delta):
 	super._process(delta)
-	if Input.is_action_pressed("attack") and can_attack() and not is_bursting:
+	# Only respond to input if this weapon is player-controlled
+	if is_player_controlled and Input.is_action_pressed("attack") and can_attack() and not is_bursting:
 		attack()
 
 func attack():

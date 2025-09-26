@@ -1,17 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://bmhua38ghrt84"]
+[gd_scene load_steps=4 format=3 uid="uid://bmhua38ghrt84"]
 
 [ext_resource type="Script" uid="uid://b2wir70kcarco" path="res://scripts/components/tarik.gd" id="1_5k4hu"]
 [ext_resource type="PackedScene" uid="uid://xifapfjx03cv" path="res://scenes/components/Tarik_sprite.tscn" id="3_e6o8s"]
-[ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://assets/audio/sfx/hit1.mp3" id="5_2tbv8"]
-[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://oof.mp3" id="6_vfpsg"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3ympp"]
 radius = 19.0013
 height = 59.9999
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s4ehl"]
-radius = 64.0042
-height = 137.998
 
 [node name="Tarik" type="CharacterBody2D"]
 scale = Vector2(1.10446, 1.10446)

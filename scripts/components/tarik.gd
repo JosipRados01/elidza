@@ -6,15 +6,14 @@ extends CharacterBody2D
 
 var move_speed := 200
 var follow_distance := 150.0  # How close Tarik stays to the player
-var shoot_cooldown := 1.5
 var max_follow_distance := 300.0  # Max distance before he hurries to catch up
 
 # === INTERNAL ===
 var facing_right := false
-var cooldown_timer := 0.0
 var is_attacking := false
 var current_anim := ""
 var current_target = null
+var current_weapon = null
 
 @onready var sprite = %"Tarik"
 var player = null
@@ -28,7 +27,39 @@ func _ready():
 		if not player:
 			print("ERROR: Tarik can't find player!")
 	
-	cooldown_timer = shoot_cooldown
+	# Equip Tarik with a pixel pistol
+	equip_weapon("pixel_pistol")
+
+func equip_weapon(weapon_name: String):
+	# Remove old weapon if exists
+	if current_weapon:
+		current_weapon.queue_free()
+	
+	# Get weapon scene from WeaponRegistry
+	var weapon_scene = WeaponRegistry.get_weapon_scene(weapon_name)
+	if not weapon_scene:
+		print("ERROR: Could not find weapon: ", weapon_name)
+		return
+	
+	# Instantiate and attach weapon
+	current_weapon = weapon_scene.instantiate()
+	var weapon_slot = sprite.get_node("Tijelo/LijevaRuka/WeaponSlot")
+	
+	# Remove the old static pistol sprite
+	var old_pistol = weapon_slot.get_node_or_null("Pistolj")
+	if old_pistol:
+		old_pistol.queue_free()
+	
+	weapon_slot.add_child(current_weapon)
+	
+	# Fix weapon orientation once - mirror it vertically to be right-side up
+	current_weapon.scale.y = -abs(current_weapon.scale.y)
+	
+	# Set weapon as AI-controlled (not player-controlled)
+	if "is_player_controlled" in current_weapon:
+		current_weapon.is_player_controlled = false
+	
+	print("Tarik equipped with: ", weapon_name)
 
 func play_anim(anim_name: String):
 	if current_anim == anim_name:
@@ -49,8 +80,6 @@ func _physics_process(delta):
 		
 	var to_player = player.global_position - global_position
 	var distance_to_player = to_player.length()
-	
-	cooldown_timer -= delta
 
 	# Look for enemies to shoot at
 	var nearest_enemy = find_nearest_enemy()
@@ -62,12 +91,12 @@ func _physics_process(delta):
 		
 		if current_target and current_target.is_inside_tree():
 			face_toward(current_target.global_position)
-			sprite.point_hands_toward_player(facing_right)  # Tarik aims at enemies like player does
+			aim_weapon_at_target(current_target)
 		
 		return
 
 	# Combat behavior - shoot at enemies
-	if nearest_enemy and cooldown_timer <= 0:
+	if nearest_enemy and current_weapon and current_weapon.can_attack():
 		var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
 		if distance_to_enemy <= 800.0:  # Shooting range
 			shoot_at_enemy(nearest_enemy)
@@ -88,10 +117,10 @@ func _physics_process(delta):
 		face_toward(player.global_position)
 		play_anim("walk")
 	else:
-		# Close enough to player, look for enemies to face
+		# Close enough to player, look for enemies to face and aim at
 		if nearest_enemy:
 			face_toward(nearest_enemy.global_position)
-			sprite.point_hands_toward_player(facing_right)
+			aim_weapon_at_target(nearest_enemy)
 
 	move_and_slide()
 
@@ -119,16 +148,54 @@ func find_nearest_enemy():
 	return nearest_enemy
 
 func shoot_at_enemy(enemy):
+	if not current_weapon or not current_weapon.can_attack():
+		return
+		
 	is_attacking = true
-	cooldown_timer = shoot_cooldown
 	current_target = enemy
 	
+	# Aim the weapon at the enemy
+	aim_weapon_at_target(enemy)
+	
+	# Start the shooting animation (which will call sprite.shoot_at_enemy() to actually fire)
 	play_anim("attack")
 	
 	# Wait for attack animation to finish
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0).timeout  # Match animation duration
 	is_attacking = false
 	current_target = null
+
+func aim_weapon_at_target(target):
+	if not target:
+		return
+	
+	# Get arm node to rotate
+	var arm = sprite.get_node("Tijelo/LijevaRuka")
+	if not arm:
+		return
+	
+	# Use the same logic as the original pucac sprite pointing system
+	var target_pos = target.global_position
+	target_pos.y -= 200  # Aim above the target like the original
+	var to_target = target_pos - arm.global_position
+	var angle = to_target.angle()
+	
+	print("DEBUG: Arm pos: ", arm.global_position)
+	print("DEBUG: Target pos: ", target_pos)
+	print("DEBUG: Direction: ", to_target)
+	print("DEBUG: Raw angle: ", rad_to_deg(angle))
+	print("DEBUG: Facing right: ", facing_right)
+	
+	# Apply the same transformation as the original working code
+	if facing_right:
+		angle = PI - angle
+		print("DEBUG: Flipped for facing right: ", rad_to_deg(angle))
+	
+	angle -= PI / 2  # Adjust for arm's orientation (keep original calculation)
+	print("DEBUG: Final arm angle: ", rad_to_deg(angle))
+	
+	# Set arm rotation (weapon moves with the arm)
+	arm.rotation = angle
 
 func face_toward(target_pos: Vector2):
 	var should_face_right = target_pos.x > global_position.x
