@@ -34,6 +34,16 @@ func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon: bool):
 		weapon.rotation = deg_to_rad(-46)
 
 	%WeaponSlot.add_child(weapon)
+	
+	# Fix weapon scaling - counteract arm's enlargement effect
+	var original_weapon_scale = weapon.scale
+	var arm = %desna_ruka
+	if arm:
+		var arm_scale = arm.scale
+		var scale_multiplier = 2.0  # Adjust to get closer to (1,1)
+		weapon.scale.x = (1.0 / arm_scale.x) * scale_multiplier
+		var arm_ratio = arm_scale.y / arm_scale.x
+		weapon.scale.y = ((1.0 / arm_scale.y) * arm_ratio) * scale_multiplier
 
 
 func point_hands_toward_mouse(facing_right):

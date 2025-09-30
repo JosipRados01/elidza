@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dxxfoes3skojs" path="res://assets/textures/characters/player/bliziUd.png" id="2_f0ady"]
 [ext_resource type="Texture2D" uid="uid://cccmxqni3hhl7" path="res://assets/textures/characters/player/nozNovi.png" id="4_0kovu"]
 [ext_resource type="Texture2D" uid="uid://d1yqswqewjifp" path="res://assets/textures/characters/player/josipnovi.png" id="5_0kovu"]
-[ext_resource type="Script" path="res://scripts/weapons/weapon_slot.gd" id="5_7uus0"]
+[ext_resource type="Script" uid="uid://b3dxf0ixt2o8" path="res://scripts/weapons/weapon_slot.gd" id="5_7uus0"]
 [ext_resource type="AudioStream" uid="uid://b77exq3jpstio" path="res://assets/audio/sfx/slash1.mp3" id="6_if1oo"]
 [ext_resource type="AudioStream" uid="uid://b2d7evx23h04g" path="res://assets/audio/sfx/slash2.mp3" id="7_swmna"]
 [ext_resource type="AudioStream" uid="uid://q0b5f661yp71" path="res://assets/audio/sfx/playerOof.mp3" id="9_7uus0"]

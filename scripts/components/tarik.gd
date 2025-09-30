@@ -27,8 +27,8 @@ func _ready():
 		if not player:
 			print("ERROR: Tarik can't find player!")
 	
-	# Equip Tarik with a pixel pistol
-	equip_weapon("pixel_pistol")
+	# Equip Tarik with a pixel AK
+	equip_weapon("pixel_ak")
 
 func equip_weapon(weapon_name: String):
 	# Remove old weapon if exists
@@ -52,8 +52,32 @@ func equip_weapon(weapon_name: String):
 	
 	weapon_slot.add_child(current_weapon)
 	
+	# Store the weapon's original intended scale
+	var original_weapon_scale = current_weapon.scale
+	print("DEBUG SCALING: Original weapon scale: ", original_weapon_scale)
+	
 	# Fix weapon orientation once - mirror it vertically to be right-side up
 	current_weapon.scale.y = -abs(current_weapon.scale.y)
+	print("DEBUG SCALING: After Y flip: ", current_weapon.scale)
+	
+	# Counteract the arm's large scale (LijevaRuka has scale ~2.9x)
+	# Reset to neutral scale first, then reapply weapon's intended scale
+	var arm = sprite.get_node("Tijelo/LijevaRuka")
+	if arm:
+		var arm_scale = arm.scale
+		print("DEBUG SCALING: Arm scale: ", arm_scale)
+		
+		# Reset the arm scaling effect - keep X at 1, adjust Y based on arm ratio
+		var scale_multiplier = 2.1  # Scale up to get closer to (1,1)
+		current_weapon.scale.x = (1.0 / arm_scale.x) * scale_multiplier
+		var arm_ratio = arm_scale.y / arm_scale.x  # Get the aspect ratio of the arm
+		current_weapon.scale.y = ((1.0 / arm_scale.y) * arm_ratio) * scale_multiplier
+		# Keep the Y flip for orientation
+		current_weapon.scale.y = -abs(current_weapon.scale.y)
+		
+		print("DEBUG SCALING: Arm ratio (Y/X): ", arm_ratio)
+		print("DEBUG SCALING: Scale multiplier: ", scale_multiplier)
+		print("DEBUG SCALING: Final weapon scale: ", current_weapon.scale)
 	
 	# Set weapon as AI-controlled (not player-controlled)
 	if "is_player_controlled" in current_weapon:
@@ -179,20 +203,11 @@ func aim_weapon_at_target(target):
 	target_pos.y -= 200  # Aim above the target like the original
 	var to_target = target_pos - arm.global_position
 	var angle = to_target.angle()
-	
-	print("DEBUG: Arm pos: ", arm.global_position)
-	print("DEBUG: Target pos: ", target_pos)
-	print("DEBUG: Direction: ", to_target)
-	print("DEBUG: Raw angle: ", rad_to_deg(angle))
-	print("DEBUG: Facing right: ", facing_right)
-	
 	# Apply the same transformation as the original working code
 	if facing_right:
 		angle = PI - angle
-		print("DEBUG: Flipped for facing right: ", rad_to_deg(angle))
 	
 	angle -= PI / 2  # Adjust for arm's orientation (keep original calculation)
-	print("DEBUG: Final arm angle: ", rad_to_deg(angle))
 	
 	# Set arm rotation (weapon moves with the arm)
 	arm.rotation = angle
