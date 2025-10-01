@@ -11,112 +11,123 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_uks0e")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="MainContainer" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 20
 
-[node name="UpgradeActions" type="VBoxContainer" parent="HBoxContainer"]
+[node name="CardSection" type="VBoxContainer" parent="MainContainer"]
 layout_mode = 2
-size_flags_horizontal = 10
-size_flags_vertical = 4
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 15
 
-[node name="Upgrade Health" type="Button" parent="HBoxContainer/UpgradeActions"]
+[node name="TabContainer" type="HBoxContainer" parent="MainContainer/CardSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Upgrade health"
+size_flags_vertical = 0
+theme_override_constants/separation = 5
+alignment = 1
 
-[node name="UpgradeMovementSpeed" type="Button" parent="HBoxContainer/UpgradeActions"]
+[node name="PlayerUpgrades" type="Button" parent="MainContainer/CardSection/TabContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Upgrade movement speed"
+theme_override_font_sizes/font_size = 28
+text = "Player Upgrades"
 
-[node name="UpgradeMelee" type="Button" parent="HBoxContainer/UpgradeActions"]
+[node name="TarikUpgrades" type="Button" parent="MainContainer/CardSection/TabContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Upgrade melee weapon"
+theme_override_font_sizes/font_size = 28
+text = "Tarik Upgrades"
 
-[node name="UpgradeRanged" type="Button" parent="HBoxContainer/UpgradeActions"]
+[node name="NewWeapons" type="Button" parent="MainContainer/CardSection/TabContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Upgrade ranged weapon"
+theme_override_font_sizes/font_size = 28
+text = "New Weapons"
 
-[node name="New_melee_weapon" type="Button" parent="HBoxContainer/UpgradeActions"]
-visible = false
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/CardSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "New melee weapon"
+size_flags_vertical = 3
+theme_override_constants/separation = 20
 
-[node name="New_ranged_weapon" type="Button" parent="HBoxContainer/UpgradeActions"]
-visible = false
+[node name="CardShop" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "New ranged weapon"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
 
-[node name="Stats" type="VBoxContainer" parent="HBoxContainer"]
+[node name="ShopLabel" type="Label" parent="MainContainer/CardSection/HBoxContainer/CardShop"]
 layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 13
+theme_override_font_sizes/font_size = 30
+text = "Available Cards to Unlock"
+horizontal_alignment = 1
 
-[node name="Health" type="Label" parent="HBoxContainer/Stats"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/CardSection/HBoxContainer/CardShop"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CardList" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer/CardShop/ScrollContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="UnlockedCards" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="UnlockedLabel" type="Label" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Unlocked Cards"
+horizontal_alignment = 1
+
+[node name="UnlockedScrollContainer" type="ScrollContainer" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="UnlockedCardList" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards/UnlockedScrollContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="InfoPanel" type="VBoxContainer" parent="MainContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="CurrentCategory" type="Label" parent="MainContainer/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Current: Player Upgrades"
+horizontal_alignment = 1
+
+[node name="Money" type="Label" parent="MainContainer/InfoPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
-text = "Max health: "
+text = "Money: 0"
+horizontal_alignment = 1
 
-[node name="MovementSpeed" type="Label" parent="HBoxContainer/Stats"]
-unique_name_in_owner = true
+[node name="StartNewRun" type="Button" parent="MainContainer/InfoPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Max health: "
+theme_override_font_sizes/font_size = 60
+text = "Start New Run"
 
-[node name="MeleeDamage" type="Label" parent="HBoxContainer/Stats"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Melee damage:"
-
-[node name="RangedDamage" type="Label" parent="HBoxContainer/Stats"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Ranged damage:"
-
-[node name="MeleeWeapon" type="Label" parent="HBoxContainer/Stats"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Current melee weapon:"
-
-[node name="RangedWeapon" type="Label" parent="HBoxContainer/Stats"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Current ranged weapon:"
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-
-[node name="Money" type="Label" parent="HBoxContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Money:"
-
-[node name="StartNewRun" type="Button" parent="HBoxContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 100
-text = "Start new run"
-
-[connection signal="pressed" from="HBoxContainer/UpgradeActions/Upgrade Health" to="." method="_on_upgrade_health_pressed"]
-[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeMovementSpeed" to="." method="_on_upgrade_movement_speed_pressed"]
-[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeMelee" to="." method="_on_upgrade_melee_pressed"]
-[connection signal="pressed" from="HBoxContainer/UpgradeActions/UpgradeRanged" to="." method="_on_upgrade_ranged_pressed"]
-[connection signal="pressed" from="HBoxContainer/VBoxContainer/StartNewRun" to="." method="_on_start_new_run_pressed"]
+[connection signal="pressed" from="MainContainer/CardSection/TabContainer/PlayerUpgrades" to="." method="_on_player_upgrades_pressed"]
+[connection signal="pressed" from="MainContainer/CardSection/TabContainer/TarikUpgrades" to="." method="_on_tarik_upgrades_pressed"]
+[connection signal="pressed" from="MainContainer/CardSection/TabContainer/NewWeapons" to="." method="_on_new_weapons_pressed"]
+[connection signal="pressed" from="MainContainer/InfoPanel/StartNewRun" to="." method="_on_start_new_run_pressed"]

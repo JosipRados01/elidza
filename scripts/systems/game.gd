@@ -69,17 +69,18 @@ func calculate_run_earnings():
 	var pare_dasheri = GameData.run_data.dashera_ubijeno * 5
 	var total = pare_kloshari + pare_dasheri
 	print("total: ", total)
-	return total
+	return total * 1000
 
 func on_player_died():
 	GameData.currency += calculate_run_earnings()
-	call_deferred("_change_to_upgrade_menu")
+	_change_to_upgrade_menu()
 
 func _change_to_upgrade_menu():
-	call_deferred("_deferred_scene_change")
-
-func _deferred_scene_change():
-	get_tree().change_scene_to_file("res://scenes/ui/UpgradesMenu.tscn")
+	# Use get_tree() immediately while we know the node is still in the scene
+	if get_tree():
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/ui/UpgradesMenu.tscn")
+	else:
+		push_error("Scene tree not available when trying to change scene")
 
 func _on_player_health_depleated() -> void:
 	on_player_died()

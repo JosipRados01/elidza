@@ -1,6 +1,6 @@
 extends Node
 
-var currency = 0
+var currency = 100000
 # this holds info on what level things are. When upgrading only the level here is increased. 
 # The ammounts are calculated by applyUpgrades
 var upgrades = {
@@ -10,6 +10,13 @@ var upgrades = {
 	"ranged_weapon_tier": 0,
 	"ranged_weapon_level": 0,
 	"movement_speed_level": 0,
+}
+
+# Card unlock system - start with some basic cards unlocked
+var unlocked_cards = {
+	"player_upgrades": ["max_hp", "reload_speed", "melee_boost"],
+	"tarik_upgrades": [],
+	"new_weapons": ["pixel_pistol", "letva"]
 }
 
 var run_number = 0
@@ -125,6 +132,36 @@ func upgrade_ranged_weapon_level():
 func upgrade_movement_speed():
 	var cost = 120 + (upgrades.movement_speed_level * 60)
 	return upgrade("movement_speed_level", cost)
+
+# Card unlock functions
+func unlock_card(category: String, card_id: String, cost: int) -> bool:
+	if currency >= cost:
+		currency -= cost
+		if not unlocked_cards[category].has(card_id):
+			unlocked_cards[category].append(card_id)
+		return true
+	return false
+
+func is_card_unlocked(category: String, card_id: String) -> bool:
+	return unlocked_cards[category].has(card_id)
+
+func get_unlocked_cards_for_category(category: String) -> Array:
+	return unlocked_cards[category].duplicate()
+
+func get_all_unlocked_cards() -> Array:
+	var all_cards = []
+	all_cards += unlocked_cards.player_upgrades
+	all_cards += unlocked_cards.tarik_upgrades  
+	all_cards += unlocked_cards.new_weapons
+	return all_cards
+
+func reset_unlocked_cards():
+	# Reset to default unlocked cards
+	unlocked_cards = {
+		"player_upgrades": ["max_hp", "reload_speed", "melee_boost"],
+		"tarik_upgrades": [],
+		"new_weapons": ["pixel_pistol", "letva"]
+	}
 
 
 var xp = 0

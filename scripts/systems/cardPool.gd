@@ -1,170 +1,214 @@
 extends Node
 
-# Each card is a dictionary with id, name, description, and effect function
-var cards = [
-	#{
-		#"id": "max_hp",
-		#"name": "Ćevap S Vezom",
-		#"description": "Increase max HP by 20.",
-		#"apply": healthUp
-	#},
-	#{
-		#"id": "reload_speed",
-		#"name": "Municija Iz Šverca",
-		#"description": "Reload 10% faster.",
-		#"apply": reloadUp
-	#},
-	#{
-		#"id": "melee_boost",
-		#"name": "Baščaršijska Oštrica",
-		#"description": "Melee damage +5.",
-		#"apply": meleeUp
-	#},
-	#{
-		#"id": "melee_speed",
-		#"name": "Mlati K'o Komšija",
-		#"description": "Melee attack speed +10%.",
-		#"apply": meleeSpeedUp
-	#},
-	#{
-		#"id": "melee_knockback",
-		#"name": "Šaka K'o Cigla",
-		#"description": "Melee knockback +50.",
-		#"apply": meleeKnockbackUp
-	#},
-	#{
-		#"id": "ranged_damage",
-		#"name": "Metak Iz Tuzle",
-		#"description": "Ranged damage +10.",
-		#"apply": rangedDamageUp
-	#},
-	#{
-		#"id": "ranged_knockback",
-		#"name": "Pucaj petarde",
-		#"description": "Ranged knockback +200.",
-		#"apply": rangedKnockbackUp
-	#},
-	#{
-		#"id": "bullet_speed",
-		#"name": "Brzi Ko Prijava na Birou",
-		#"description": "Bullet speed +10%.",
-		#"apply": bulletSpeedUp
-	#},
-	#{
-		#"id": "stari_noz",
-		#"name": "Stari Nož",
-		#"description": "Melee damage +10, ali -5% speed.",
-		#"apply": stariNoz
-	#},
-	##{
-		##"id": "kafa_s_nogu",
-		##"name": "Kafa s nogu",
-		##"description": "Move speed +15%.",
-		##"apply": kafaSNogu
-	##},
-	#{
-		#"id": "penzionerski_refleksi",
-		#"name": "Penzionerski Refleksi",
-		#"description": "Reload speed -10%, health +30.",
-		#"apply": penzionerskiRefleksi
-	#},
-	#{
-		#"id": "turski_metak",
-		#"name": "Turski Metak",
-		#"description": "Bullet speed +20%, knockback -100.",
-		#"apply": turskiMetak
-	#},
-	#{
-		#"id": "letva_pionirska",
-		#"name": "Letva iz Pionirske",
-		#"description": "Melee knockback +500.",
-		#"apply": letvaPionirska
-	#},
-	#{
-		#"id": "sloboda_narodu",
-		#"name": "Sloboda Narodu",
-		#"description": "Max HP +50.",
-		#"apply": slobodaNarodu
-	#},
-	#{
-		#"id": "sejtanova_municija",
-		#"name": "Šejtanova Municija",
-		#"description": "Ranged damage +15%, reload 15% sporiji.",
-		#"apply": sejtanovaMunicija
-	#},
-	#{
-		#"id": "jaranova_rakija",
-		#"name": "Jaranova Rakija",
-		#"description": "Heal 50 HP instantly, lose 10 later.",
-		#"apply": jaranovaRakija
-	#},
+# Cards organized by categories
+var player_upgrade_cards = [
+	{
+		"id": "max_hp",
+		"name": "Ćevap S Vezom",
+		"description": "Increase max HP by 20.",
+		"apply": healthUp,
+		"cost": 50
+	},
+	{
+		"id": "reload_speed",
+		"name": "Municija Iz Šverca",
+		"description": "Reload 10% faster.",
+		"apply": reloadUp,
+		"cost": 75
+	},
+	{
+		"id": "melee_boost",
+		"name": "Baščaršijska Oštrica",
+		"description": "Melee damage +5.",
+		"apply": meleeUp,
+		"cost": 80
+	},
+	{
+		"id": "melee_speed",
+		"name": "Mlati K'o Komšija",
+		"description": "Melee attack speed +10%.",
+		"apply": meleeSpeedUp,
+		"cost": 90
+	},
+	{
+		"id": "melee_knockback",
+		"name": "Šaka K'o Cigla",
+		"description": "Melee knockback +50.",
+		"apply": meleeKnockbackUp,
+		"cost": 60
+	},
+	{
+		"id": "ranged_damage",
+		"name": "Metak Iz Tuzle",
+		"description": "Ranged damage +10.",
+		"apply": rangedDamageUp,
+		"cost": 85
+	},
+	{
+		"id": "ranged_knockback",
+		"name": "Pucaj petarde",
+		"description": "Ranged knockback +200.",
+		"apply": rangedKnockbackUp,
+		"cost": 70
+	},
+	{
+		"id": "bullet_speed",
+		"name": "Brzi Ko Prijava na Birou",
+		"description": "Bullet speed +10%.",
+		"apply": bulletSpeedUp,
+		"cost": 65
+	},
+	{
+		"id": "stari_noz",
+		"name": "Stari Nož",
+		"description": "Melee damage +10, ali -5% speed.",
+		"apply": stariNoz,
+		"cost": 95
+	},
+	{
+		"id": "penzionerski_refleksi",
+		"name": "Penzionerski Refleksi",
+		"description": "Reload speed -10%, health +30.",
+		"apply": penzionerskiRefleksi,
+		"cost": 110
+	},
+	{
+		"id": "turski_metak",
+		"name": "Turski Metak",
+		"description": "Bullet speed +20%, knockback -100.",
+		"apply": turskiMetak,
+		"cost": 100
+	},
+	{
+		"id": "letva_pionirska",
+		"name": "Letva iz Pionirske",
+		"description": "Melee knockback +500.",
+		"apply": letvaPionirska,
+		"cost": 120
+	},
+	{
+		"id": "sloboda_narodu",
+		"name": "Sloboda Narodu",
+		"description": "Max HP +50.",
+		"apply": slobodaNarodu,
+		"cost": 130
+	},
+	{
+		"id": "sejtanova_municija",
+		"name": "Šejtanova Municija",
+		"description": "Ranged damage +15%, reload 15% sporiji.",
+		"apply": sejtanovaMunicija,
+		"cost": 140
+	},
+	{
+		"id": "jaranova_rakija",
+		"name": "Jaranova Rakija",
+		"description": "Heal 50 HP instantly, lose 10 later.",
+		"apply": jaranovaRakija,
+		"cost": 80
+	}
+]
+
+var tarik_upgrade_cards = [
+	# Add Tarik-specific upgrade cards here
+	{
+		"id": "tarik_speed",
+		"name": "Brži Tarik",
+		"description": "Tarik se kreće 20% brže.",
+		"apply": tarikSpeedUp,
+		"cost": 90
+	},
+	{
+		"id": "tarik_damage",
+		"name": "Jači Tarik", 
+		"description": "Tarik čini 15% više štete.",
+		"apply": tarikDamageUp,
+		"cost": 110
+	}
+]
+
+var weapon_cards = [
 	{
 		"id": "letva",
 		"name": "Udri ga letvom",
 		"description": "Promjeni blisko oruzje na letvu",
-		"apply": swapMeleeToLetva
+		"apply": swapMeleeToLetva,
+		"cost": 100
 	},
 	{
 		"id": "noz",
 		"name": "Ne raspravljaj se s njim izbodi ga",
 		"description": "Promjeni blisko oruzje na noz",
-		"apply": swapMeleeToNoz
+		"apply": swapMeleeToNoz,
+		"cost": 80
 	},
 	{
 		"id": "pixel_shotgun",
 		"name": "Pixel Pumparica",
 		"description": "Digitalna pumparica s rasponom",
-		"apply": swapRangedToPixelShotgun
+		"apply": swapRangedToPixelShotgun,
+		"cost": 150
 	},
 	{
 		"id": "pixel_ak",
 		"name": "Pixel AK-47",
 		"description": "Automatska puška s rafalom od 3 metka",
-		"apply": swapRangedToPixelAK
+		"apply": swapRangedToPixelAK,
+		"cost": 180
 	},
 	{
 		"id": "pixel_m16",
 		"name": "Pixel M16",
 		"description": "Precizna puška s rafalom od 2 metka",
-		"apply": swapRangedToPixelM16
+		"apply": swapRangedToPixelM16,
+		"cost": 170
 	},
 	{
 		"id": "pixel_thompson",
 		"name": "Pixel Thompson",
 		"description": "Automatski mitraljez za kontinuiranu paljbu",
-		"apply": swapRangedToPixelThompson
+		"apply": swapRangedToPixelThompson,
+		"cost": 200
 	},
 	{
 		"id": "pracka",
 		"name": "E reko STAE",
 		"description": "Promjeni dalekometno oruzje na pracku",
-		"apply": swapRangedToPracka
+		"apply": swapRangedToPracka,
+		"cost": 120
 	},
 	{
 		"id": "pixel_pistol",
 		"name": "Pixel Pištolj",
 		"description": "Moderan digitalni pištolj",
-		"apply": swapRangedToPixelPistol
+		"apply": swapRangedToPixelPistol,
+		"cost": 110
 	},
 	{
 		"id": "pistolj",
 		"name": "Piu Piu",
 		"description": "Promjeni dalekometno oruzje na pistolj",
-		"apply": swapRangedToPistolj
+		"apply": swapRangedToPistolj,
+		"cost": 90
 	},
 	{
 		"id": "pumparica",
 		"name": "Raspad sistema",
 		"description": "Promjeni dalekometno oruzje na pumparicu",
-		"apply": swapRangedToPumparica
+		"apply": swapRangedToPumparica,
+		"cost": 130
 	},
 	{
 		"id": "uzi",
 		"name": "Mali guzi vert",
 		"description": "Promjeni dalekometno oruzje na uzi",
-		"apply": swapRangedToUzi
-	},
+		"apply": swapRangedToUzi,
+		"cost": 140
+	}
 ]
+
+# Combined cards for backward compatibility - only unlocked cards will be available
+var cards = []
 
 
 func healthUp():
@@ -233,6 +277,17 @@ func jaranovaRakija():
 func _on_rakija_timeout():
 	GameData.player_stats["health"] -= 10
 
+# Tarik upgrade functions
+func tarikSpeedUp():
+	# Add Tarik speed upgrade logic here
+	# This would modify Tarik's movement speed stats
+	pass
+
+func tarikDamageUp():
+	# Add Tarik damage upgrade logic here  
+	# This would modify Tarik's damage stats
+	pass
+
 func swapMeleeToLetva():
 	GameData.player.weapon_change("letva", false)
 
@@ -279,6 +334,50 @@ func swap_to_weapon(weapon_name: String):
 
 
 func get_random_cards(amount: int) -> Array:
-	var shuffled = cards.duplicate()
-	shuffled.shuffle()
-	return shuffled.slice(0, amount)
+	# Get only unlocked cards
+	var available_cards = []
+	
+	# Check each category for unlocked cards
+	for card in player_upgrade_cards:
+		if GameData.is_card_unlocked("player_upgrades", card.id):
+			available_cards.append(card)
+			
+	for card in tarik_upgrade_cards:
+		if GameData.is_card_unlocked("tarik_upgrades", card.id):
+			available_cards.append(card)
+			
+	for card in weapon_cards:
+		if GameData.is_card_unlocked("new_weapons", card.id):
+			available_cards.append(card)
+	
+	# If no cards are unlocked, return empty array
+	if available_cards.size() == 0:
+		return []
+	
+	# Shuffle and return requested amount
+	available_cards.shuffle()
+	return available_cards.slice(0, min(amount, available_cards.size()))
+
+func get_cards_by_category(category: String) -> Array:
+	match category:
+		"player_upgrades":
+			return player_upgrade_cards
+		"tarik_upgrades": 
+			return tarik_upgrade_cards
+		"new_weapons":
+			return weapon_cards
+		_:
+			return []
+
+func get_card_by_id(card_id: String) -> Dictionary:
+	# Search all categories for the card
+	for card in player_upgrade_cards:
+		if card.id == card_id:
+			return card
+	for card in tarik_upgrade_cards:
+		if card.id == card_id:
+			return card
+	for card in weapon_cards:
+		if card.id == card_id:
+			return card
+	return {}
