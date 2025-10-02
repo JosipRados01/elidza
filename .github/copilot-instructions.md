@@ -6,9 +6,10 @@ Elidza is a top-down survival action game built in Godot 4.4 featuring a player 
 ## Architecture Patterns
 
 ### Core Systems Architecture
-- **GameData** (`scripts/systems/gameData.gd`): Global autoload singleton managing player stats, upgrades, currency, and run data
+- **GameData** (`scripts/systems/gameData.gd`): Global autoload singleton managing player stats, upgrades, currency, run data, and card unlock tracking
 - **LevelUpManager** (`scripts/systems/levelUpManager.gd`): Handles level-up UI and card selection system
 - **CardPool** (`scripts/systems/cardPool.gd`): Manages upgrade cards with descriptive Bosnian names and effect functions
+- **Card Unlock System**: Persistent progression where players purchase cards with earned currency to unlock them for future runs
 
 ### Scene/Script Organization
 ```
@@ -26,6 +27,9 @@ scripts/              # .gd script files (mirrors scenes/ structure)
 ├── enemies/          # Enemy AI and behaviors
 ├── weapons/          # Weapon mechanics
 └── ui/               # UI controllers
+
+assets/ui/            # UI theme resources
+└── minimalist_theme.tres  # Dark minimalist theme with consistent styling
 ```
 
 ### Key Conventions
@@ -76,6 +80,20 @@ Use `%NodeName` syntax for unique name references instead of `$NodeName`:
 %KlosarDetektor.monitoring = true  # Reliable across scene structure changes
 ```
 
+#### UI Theme & Font System
+- **Minimalist Theme** (`assets/ui/minimalist_theme.tres`): Dark theme with consistent styling
+- **Font Constants**: Defined in UI scripts for maintainable typography:
+  ```gdscript
+  const FONT_SMALL = 20        # Card descriptions, secondary info
+  const FONT_REGULAR = 22      # Card titles, status labels  
+  const FONT_MEDIUM = 24       # Tab buttons (matches theme default)
+  const FONT_LARGE = 26        # Section headers
+  const FONT_XLARGE = 28       # Action buttons, important text  
+  const FONT_DISPLAY = 30      # Money display, prominent info
+  ```
+- **Helper Function**: `apply_font_size(node: Control, size_constant: int)` for consistent application
+- **ScrollContainer Padding**: Use MarginContainer inside ScrollContainer for internal padding
+
 #### Collision Layer System
 Godot's physics layers are used for entity interaction and damage systems:
 - **Layer 1 (2^0 = 1)**: Not used
@@ -103,6 +121,13 @@ collision_layer = 0, collision_mask = 256
 - Currency earned from kills: `klosara_ubijeno * 3 + dashera_ubijeno * 5`
 - Persistent upgrades cost scaling: `base_cost + (current_level * multiplier)`
 - XP system with exponential requirements: `xp_needed *= 1.2` per level
+
+#### Card Unlock System
+- **UpgradesMenu** (`scenes/ui/UpgradesMenu.tscn`): Pre-run card purchasing interface with three categories
+- **Card Categories**: Player upgrades, Tarik upgrades, and new weapons
+- **Currency**: Bosnian Marks (KM) earned from enemy kills, spent on unlocking cards
+- **Persistent Progression**: Unlocked cards become available in future runs via LevelUpManager
+- **GameData Integration**: `unlock_card()`, `is_card_unlocked()`, and `unlocked_cards` tracking
 
 ### Development Workflow
 

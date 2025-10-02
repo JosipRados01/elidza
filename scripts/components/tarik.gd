@@ -19,6 +19,12 @@ var current_weapon = null
 var player = null
 
 func _ready():
+	# Add Tarik to group for easy referencing
+	add_to_group("tarik")
+	
+	# Set Tarik reference in GameData
+	GameData.tarik = self
+	
 	# Get player reference from GameData (set by player's _ready function)
 	player = GameData.player
 	if not player:

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://h45ujo7tcp3l"]
+[gd_scene load_steps=3 format=3 uid="uid://h45ujo7tcp3l"]
 
 [ext_resource type="Script" uid="uid://btjyqk7e1xumi" path="res://scripts/ui/upgrades_menu.gd" id="1_uks0e"]
+[ext_resource type="Theme" uid="uid://bwxkqxvh3xjpf" path="res://assets/ui/minimalist_theme.tres" id="2_theme"]
 
 [node name="Control" type="Control"]
 layout_mode = 3
@@ -9,125 +10,177 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_uks0e")
 
-[node name="MainContainer" type="HBoxContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+color = Color(0.08, 0.08, 0.12, 1)
 
-[node name="CardSection" type="VBoxContainer" parent="MainContainer"]
+[node name="MainContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="CardSectionPanel" type="Panel" parent="MainContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 15
+size_flags_stretch_ratio = 2.0
 
-[node name="TabContainer" type="HBoxContainer" parent="MainContainer/CardSection"]
+[node name="CardSection" type="VBoxContainer" parent="MainContainer/CardSectionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="TabContainer" type="HBoxContainer" parent="MainContainer/CardSectionPanel/CardSection"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_constants/separation = 5
-alignment = 1
+theme_override_constants/separation = 15
 
-[node name="PlayerUpgrades" type="Button" parent="MainContainer/CardSection/TabContainer"]
+[node name="PlayerUpgrades" type="Button" parent="MainContainer/CardSectionPanel/CardSection/TabContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 50)
+custom_minimum_size = Vector2(120, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
 text = "Player Upgrades"
 
-[node name="TarikUpgrades" type="Button" parent="MainContainer/CardSection/TabContainer"]
+[node name="TarikUpgrades" type="Button" parent="MainContainer/CardSectionPanel/CardSection/TabContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 50)
+custom_minimum_size = Vector2(120, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
 text = "Tarik Upgrades"
 
-[node name="NewWeapons" type="Button" parent="MainContainer/CardSection/TabContainer"]
+[node name="NewWeapons" type="Button" parent="MainContainer/CardSectionPanel/CardSection/TabContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 50)
+custom_minimum_size = Vector2(120, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
 text = "New Weapons"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/CardSection"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/CardSectionPanel/CardSection"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 
-[node name="CardShop" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer"]
+[node name="CardShop" type="VBoxContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="ShopLabel" type="Label" parent="MainContainer/CardSection/HBoxContainer/CardShop"]
+[node name="ShopLabel" type="Label" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/CardShop"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Available Cards to Unlock"
 horizontal_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/CardSection/HBoxContainer/CardShop"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/CardShop"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CardList" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer/CardShop/ScrollContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/CardShop/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 10
+
+[node name="CardList" type="VBoxContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/CardShop/ScrollContainer/MarginContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="UnlockedCards" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer"]
+[node name="UnlockedCards" type="VBoxContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="UnlockedLabel" type="Label" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards"]
+[node name="UnlockedLabel" type="Label" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/UnlockedCards"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "Unlocked Cards"
 horizontal_alignment = 1
 
-[node name="UnlockedScrollContainer" type="ScrollContainer" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards"]
+[node name="UnlockedScrollContainer" type="ScrollContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/UnlockedCards"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="UnlockedCardList" type="VBoxContainer" parent="MainContainer/CardSection/HBoxContainer/UnlockedCards/UnlockedScrollContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/UnlockedCards/UnlockedScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 10
+
+[node name="UnlockedCardList" type="VBoxContainer" parent="MainContainer/CardSectionPanel/CardSection/HBoxContainer/UnlockedCards/UnlockedScrollContainer/MarginContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="InfoPanel" type="VBoxContainer" parent="MainContainer"]
+[node name="InfoPanelContainer" type="Panel" parent="MainContainer"]
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 20
 
-[node name="CurrentCategory" type="Label" parent="MainContainer/InfoPanel"]
+[node name="InfoPanel" type="VBoxContainer" parent="MainContainer/InfoPanelContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="CurrentCategory" type="Label" parent="MainContainer/InfoPanelContainer/InfoPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "Current: Player Upgrades"
 horizontal_alignment = 1
 
-[node name="Money" type="Label" parent="MainContainer/InfoPanel"]
+[node name="Money" type="Label" parent="MainContainer/InfoPanelContainer/InfoPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
 text = "Money: 0"
 horizontal_alignment = 1
 
-[node name="StartNewRun" type="Button" parent="MainContainer/InfoPanel"]
+[node name="StartNewRun" type="Button" parent="MainContainer/InfoPanelContainer/InfoPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 60
 text = "Start New Run"
 
-[connection signal="pressed" from="MainContainer/CardSection/TabContainer/PlayerUpgrades" to="." method="_on_player_upgrades_pressed"]
-[connection signal="pressed" from="MainContainer/CardSection/TabContainer/TarikUpgrades" to="." method="_on_tarik_upgrades_pressed"]
-[connection signal="pressed" from="MainContainer/CardSection/TabContainer/NewWeapons" to="." method="_on_new_weapons_pressed"]
-[connection signal="pressed" from="MainContainer/InfoPanel/StartNewRun" to="." method="_on_start_new_run_pressed"]
+[connection signal="pressed" from="MainContainer/CardSectionPanel/CardSection/TabContainer/PlayerUpgrades" to="." method="_on_player_upgrades_pressed"]
+[connection signal="pressed" from="MainContainer/CardSectionPanel/CardSection/TabContainer/TarikUpgrades" to="." method="_on_tarik_upgrades_pressed"]
+[connection signal="pressed" from="MainContainer/CardSectionPanel/CardSection/TabContainer/NewWeapons" to="." method="_on_new_weapons_pressed"]
+[connection signal="pressed" from="MainContainer/InfoPanelContainer/InfoPanel/StartNewRun" to="." method="_on_start_new_run_pressed"]

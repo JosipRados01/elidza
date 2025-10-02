@@ -8,21 +8,20 @@
 colors = PackedColorArray(1, 0.8, 0.4, 1, 1, 0.4, 0, 0)
 
 [node name="PixelShotgun" type="Node2D"]
-scale = Vector2(3.5, 3.5)
 script = ExtResource("1")
 bullet_scene = ExtResource("3")
 
 [node name="FirePoint" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(84, -14)
+position = Vector2(212, -31)
 
 [node name="OrientationPoint" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(-43, -14)
+position = Vector2(-150, -31)
 
 [node name="MuzzleFlash" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(84, -14)
+position = Vector2(212, -31)
 emitting = false
 amount = 35
 lifetime = 0.4
@@ -45,5 +44,5 @@ color_ramp = SubResource("Gradient_1hdlc")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
 position = Vector2(20, -6)
-scale = Vector2(4, 4)
+scale = Vector2(12, 12)
 texture = ExtResource("2")

@@ -12,11 +12,11 @@ var upgrades = {
 	"movement_speed_level": 0,
 }
 
-# Card unlock system - start with some basic cards unlocked
+# Card unlock system - start with only pixel weapons unlocked for debugging
 var unlocked_cards = {
-	"player_upgrades": ["max_hp", "reload_speed", "melee_boost"],
-	"tarik_upgrades": [],
-	"new_weapons": ["pixel_pistol", "letva"]
+	"player_upgrades": [],
+	"tarik_upgrades": ["tarik_pixel_shotgun"],
+	"new_weapons": ["pixel_pistol", "pixel_shotgun"]
 }
 
 var run_number = 0
@@ -70,6 +70,7 @@ var run_data = {
 }
 
 var player = null # a reference to the player will be stored here when initialized
+var tarik = null # a reference to tarik will be stored here when initialized
 
 func apply_upgrades():
 	# Max HP: linearno +20 HP po levelu
@@ -156,11 +157,11 @@ func get_all_unlocked_cards() -> Array:
 	return all_cards
 
 func reset_unlocked_cards():
-	# Reset to default unlocked cards
+	# Reset to default unlocked cards - only pixel weapons for debugging
 	unlocked_cards = {
-		"player_upgrades": ["max_hp", "reload_speed", "melee_boost"],
-		"tarik_upgrades": [],
-		"new_weapons": ["pixel_pistol", "letva"]
+		"player_upgrades": [],
+		"tarik_upgrades": ["tarik_pixel_shotgun"],
+		"new_weapons": ["pixel_pistol", "pixel_shotgun"]
 	}
 
 

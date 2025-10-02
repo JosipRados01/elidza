@@ -124,6 +124,42 @@ var tarik_upgrade_cards = [
 		"description": "Tarik čini 15% više štete.",
 		"apply": tarikDamageUp,
 		"cost": 110
+	},
+	# Tarik weapon upgrades
+	{
+		"id": "tarik_pixel_pistol",
+		"name": "Tarik Pixel Pištolj",
+		"description": "Tarik nosi pixel pištolj - brže pucanje od osnovnog oružja.",
+		"apply": tarikEquipPixelPistol,
+		"cost": 110
+	},
+	{
+		"id": "tarik_pixel_shotgun",
+		"name": "Tarik Pixel Pumparica",
+		"description": "Tarik nosi pixel pumparicu - rastura neprijatelje iz blizine.",
+		"apply": tarikEquipPixelShotgun,
+		"cost": 140
+	},
+	{
+		"id": "tarik_pixel_ak",
+		"name": "Tarik Pixel Kalašnikov",
+		"description": "Tarik nosi pixel AK-47 - stabilno automatsko oružje.",
+		"apply": tarikEquipPixelAK,
+		"cost": 130
+	},
+	{
+		"id": "tarik_m16",
+		"name": "Tarik NATO Standard",
+		"description": "Tarik nosi M16 - precizno pucanje na daljinu.",
+		"apply": tarikEquipM16,
+		"cost": 160
+	},
+	{
+		"id": "tarik_thompson",
+		"name": "Tarik Chicago Style",
+		"description": "Tarik nosi Thompson - klasična automatska puška.",
+		"apply": tarikEquipThompson,
+		"cost": 150
 	}
 ]
 
@@ -381,3 +417,39 @@ func get_card_by_id(card_id: String) -> Dictionary:
 		if card.id == card_id:
 			return card
 	return {}
+
+# === TARIK WEAPON FUNCTIONS ===
+func tarikEquipPixelPistol():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_pistol")
+
+func tarikEquipPixelShotgun():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_shotgun")
+
+func tarikEquipPixelAK():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_ak")
+
+func tarikEquipM16():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_m16")
+
+func tarikEquipThompson():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_thompson")
+
+# Helper function to find Tarik in the scene
+func get_tarik_reference():
+	# Use GameData reference (similar to how player reference works)
+	var tarik = GameData.tarik
+	
+	if not tarik:
+		print("ERROR: Could not find Tarik to equip weapon! Make sure Tarik is initialized.")
+	
+	return tarik
