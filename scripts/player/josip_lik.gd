@@ -45,6 +45,13 @@ func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon: bool):
 		var arm_ratio = arm_scale.y / arm_scale.x
 		weapon.scale.y = ((1.0 / arm_scale.y) * arm_ratio) * scale_multiplier
 
+# Get the currently equipped weapon instance
+func get_current_weapon():
+	var weapon_slot = %WeaponSlot
+	if weapon_slot.get_child_count() > 0:
+		return weapon_slot.get_child(0)
+	return null
+
 
 func point_hands_toward_mouse(facing_right):
 	var arm = %desna_ruka

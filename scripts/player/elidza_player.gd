@@ -118,6 +118,24 @@ func weapon_change(weapon_name: String, is_ranged: bool):
 	swap_weapons()  # unequip
 	swap_weapons()  # equip new one
 
+# Get current equipped weapon instance
+func get_current_weapon():
+	return josip.get_current_weapon()
+
+# Get current weapon name and type
+func get_current_weapon_info() -> Dictionary:
+	var weapon_name: String
+	if using_ranged_weapon:
+		weapon_name = GameData.player_stats.current_ranged_weapon
+	else:
+		weapon_name = GameData.player_stats.current_melee_weapon
+	
+	return {
+		"name": weapon_name,
+		"is_ranged": using_ranged_weapon,
+		"display_name": WeaponRegistry.get_weapon_display_name(weapon_name)
+	}
+
 func take_damage(damage):
 	health -= damage
 	josip.play_hurt_sound()

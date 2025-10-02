@@ -386,6 +386,16 @@ func get_random_cards(amount: int) -> Array:
 		if GameData.is_card_unlocked("new_weapons", card.id):
 			available_cards.append(card)
 	
+	# Add weapon upgrade card if applicable
+	var weapon_upgrade_card = create_weapon_upgrade_card()
+	if weapon_upgrade_card.size() > 0:
+		available_cards.append(weapon_upgrade_card)
+	
+	# Add Tarik weapon upgrade card if applicable
+	var tarik_weapon_upgrade_card = create_tarik_weapon_upgrade_card()
+	if tarik_weapon_upgrade_card.size() > 0:
+		available_cards.append(tarik_weapon_upgrade_card)
+	
 	# If no cards are unlocked, return empty array
 	if available_cards.size() == 0:
 		return []
@@ -453,3 +463,88 @@ func get_tarik_reference():
 		print("ERROR: Could not find Tarik to equip weapon! Make sure Tarik is initialized.")
 	
 	return tarik
+
+# Create dynamic weapon upgrade card based on current weapon
+func create_weapon_upgrade_card() -> Dictionary:
+	if not GameData.player:
+		return {}
+	
+	var weapon_info = GameData.player.get_current_weapon_info()
+	var current_weapon = GameData.player.get_current_weapon()
+	
+	if not current_weapon or not current_weapon.has_method("levelUp"):
+		return {}  # Current weapon doesn't support upgrading
+	
+	var current_level = current_weapon.get_weapon_level()
+	
+	# Maximum level is 10
+	if current_level >= 10:
+		return {}  # Weapon is already at max level
+	
+	var next_level = current_level + 1
+	var next_damage = current_weapon.get_next_level_damage()
+	
+	var cost = 60 + (current_level * 25)  # Better cost scaling for 10 levels
+	
+	return {
+		"id": "upgrade_current_weapon",
+		"name": "Nadogradi " + weapon_info.display_name,
+		"description": "Nadogradi " + weapon_info.display_name + " na nivo " + str(next_level) + "/10 (šteta: " + str(int(next_damage)) + ")",
+		"apply": upgrade_current_weapon,
+		"cost": cost
+	}
+
+# Function to upgrade the current weapon
+func upgrade_current_weapon():
+	if not GameData.player:
+		return
+	
+	var current_weapon = GameData.player.get_current_weapon()
+	if current_weapon and current_weapon.has_method("levelUp"):
+		current_weapon.levelUp()
+	else:
+		print("ERROR: Current weapon cannot be upgraded!")
+
+# Create dynamic Tarik weapon upgrade card based on his current weapon
+func create_tarik_weapon_upgrade_card() -> Dictionary:
+	var tarik = get_tarik_reference()
+	if not tarik or not tarik.current_weapon:
+		return {}
+	
+	var current_weapon = tarik.current_weapon
+	if not current_weapon.has_method("levelUp"):
+		return {}  # Tarik's current weapon doesn't support upgrading
+	
+	var current_level = current_weapon.get_weapon_level()
+	
+	# Maximum level is 10
+	if current_level >= 10:
+		return {}  # Tarik's weapon is already at max level
+	
+	var next_level = current_level + 1
+	var next_damage = current_weapon.get_next_level_damage()
+	var weapon_display_name = WeaponRegistry.get_weapon_display_name(current_weapon.weapon_name)
+	
+	var cost = 50 + (current_level * 20)  # Slightly cheaper than player upgrades
+	
+	return {
+		"id": "upgrade_tarik_weapon",
+		"name": "Nadogradi Tarikovo Oružje",
+		"description": "Nadogradi Tarikov " + weapon_display_name + " na nivo " + str(next_level) + "/10 (šteta: " + str(int(next_damage)) + ")",
+		"apply": upgrade_tarik_weapon,
+		"cost": cost
+	}
+
+# Function to upgrade Tarik's current weapon
+func upgrade_tarik_weapon():
+	var tarik = get_tarik_reference()
+	if not tarik or not tarik.current_weapon:
+		print("ERROR: Could not find Tarik or his weapon!")
+		return
+	
+	var current_weapon = tarik.current_weapon
+	if current_weapon and current_weapon.has_method("levelUp"):
+		current_weapon.levelUp()
+		print("Tarik's weapon upgraded successfully!")
+	else:
+		print("ERROR: Tarik's current weapon cannot be upgraded!")

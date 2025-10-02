@@ -6,6 +6,10 @@ extends Node2D
 @export var base_damage: float = 20.0
 @export var base_cooldown: float = 1.0
 
+# Weapon level system
+var weapon_level: int = 1
+var damage_per_level: float = 5.0  # Default damage increase per level
+
 # Reference points for positioning and effects
 @export var fire_point: Node2D
 @export var orientation_point: Node2D
@@ -36,7 +40,24 @@ func get_effective_cooldown() -> float:
 	return base_cooldown / GameData.player_stats.reload_speed
 
 func get_effective_damage() -> float:
-	return base_damage
+	return base_damage + (weapon_level - 1) * damage_per_level
+
+# Weapon upgrade system
+func levelUp():
+	weapon_level += 1
+	print(weapon_name + " upgraded to level " + str(weapon_level))
+	# Virtual method - override in child classes for special level effects
+	on_level_up()
+
+# Virtual method - override in child classes for special effects on level up
+func on_level_up():
+	pass
+
+func get_weapon_level() -> int:
+	return weapon_level
+
+func get_next_level_damage() -> float:
+	return base_damage + weapon_level * damage_per_level
 
 # Common effect methods
 func show_muzzle_flash():

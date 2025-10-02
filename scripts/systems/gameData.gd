@@ -16,7 +16,7 @@ var upgrades = {
 var unlocked_cards = {
 	"player_upgrades": [],
 	"tarik_upgrades": ["tarik_pixel_shotgun"],
-	"new_weapons": ["pixel_pistol", "pixel_shotgun"]
+	"new_weapons": ["pixel_shotgun"]
 }
 
 var run_number = 0
@@ -32,7 +32,7 @@ const BASE_STATS = {
 	"ranged_knockback": 200,
 	"reload_speed": 1.0,
 	"bullet_speed": 1.0,
-	"current_ranged_weapon": "pixel_ak",
+	"current_ranged_weapon": "pixel_shotgun",
 	"ema_burger_heal": 30,
 	"amer_spid_duration": 12,
 	"movement_speed": 100 
