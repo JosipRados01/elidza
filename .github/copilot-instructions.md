@@ -36,11 +36,15 @@ assets/ui/            # UI theme resources
 
 #### Weapon System Architecture
 - **BaseWeapon**: Abstract base class with common functionality (cooldown, damage, effects)
+  - **Weapon Leveling**: Built-in `weapon_level`, `damage_per_level`, and `levelUp()` system
+  - **Effective Damage**: `get_effective_damage()` combines base damage, level scaling, and player stats
+  - **Virtual Methods**: Override `on_level_up()` for weapon-specific upgrade effects
 - **RangedWeapon**: Extends BaseWeapon, handles bullets, burst fire, spread patterns
 - **MeleeWeapon**: Extends BaseWeapon, handles hitboxes and knockback
 - **WeaponRegistry**: Autoload singleton managing weapon scenes and metadata
+- **Weapon Progression**: 10-level upgrade system with unique effects per weapon type
+- **Dynamic Upgrades**: CardPool generates "Upgrade Current Weapon" cards based on equipped weapons
 - Weapon swapping via `WeaponRegistry.get_weapon_scene(weapon_name)` instead of hardcoded paths
-- Stats integration: `get_effective_damage()` pulls from `GameData.player_stats`
 
 #### Enemy Behavior Pattern
 - All enemies extend `CharacterBody2D` and join `"enemies"` group
@@ -117,17 +121,42 @@ collision_layer = 256, collision_mask = 0
 collision_layer = 0, collision_mask = 256
 ```
 
+#### Weapon Upgrade System
+- **Individual Weapon Progression**: Each weapon instance tracks its own level (1-10)
+- **Dynamic Card Generation**: CardPool detects current weapons and creates upgrade cards
+- **Upgrade Mechanics**: `weapon.levelUp()` increases level and triggers `on_level_up()` effects
+- **Damage Scaling**: `base_damage + (level * damage_per_level)` for consistent progression
+- **Companion Integration**: Tarik weapons upgrade independently via `upgrade_tarik_weapon()`
+- **Level Caps**: Weapons max at level 10, cards only appear when upgrades available
+- **Weapon-Specific Effects**: Each weapon type has unique progression (damage, rate, spread, etc.)
+
+**Example Weapon Progression Pattern:**
+```gdscript
+func on_level_up():
+    match weapon_level:
+        2: burst_count = 2
+        4: damage_per_level += 2  
+        6: cooldown *= 0.9
+        8: spread_angle *= 0.8
+        10: burst_count = 4; damage_per_level += 5
+```
+
 #### Run-Based Progression
 - Currency earned from kills: `klosara_ubijeno * 3 + dashera_ubijeno * 5`
 - Persistent upgrades cost scaling: `base_cost + (current_level * multiplier)`
 - XP system with exponential requirements: `xp_needed *= 1.2` per level
 
-#### Card Unlock System
+#### Card Unlock & Upgrade System
 - **UpgradesMenu** (`scenes/ui/UpgradesMenu.tscn`): Pre-run card purchasing interface with three categories
 - **Card Categories**: Player upgrades, Tarik upgrades, and new weapons
+- **Dynamic Card Generation**: CardPool creates context-aware upgrade cards:
+  - "Upgrade Current Weapon" cards for both player and Tarik when weapons are upgradeable
+  - Weapon swap cards for Tarik based on unlocked weapons
+  - Traditional stat upgrade cards with Bosnian cultural names
 - **Currency**: Bosnian Marks (KM) earned from enemy kills, spent on unlocking cards
 - **Persistent Progression**: Unlocked cards become available in future runs via LevelUpManager
 - **GameData Integration**: `unlock_card()`, `is_card_unlocked()`, and `unlocked_cards` tracking
+- **Companion Upgrades**: Tarik has independent weapon progression and upgrade paths
 
 ### Development Workflow
 
@@ -141,9 +170,11 @@ collision_layer = 0, collision_mask = 256
 #### Adding New Weapons
 1. Create scene in `scenes/weapons/`, script extending `RangedWeapon` or `MeleeWeapon`
 2. Override `setup_weapon()` to configure weapon properties (damage, cooldown, burst, spread)
-3. Register in `WeaponRegistry.weapon_data` with scene path and type
-4. Add to `GameData.BASE_STATS.current_*_weapon` options if needed
-5. Create upgrade card in `CardPool` using `swap_to_weapon(weapon_name)`
+3. Implement `on_level_up()` for weapon-specific upgrade progression (10 levels recommended)
+4. Register in `WeaponRegistry.weapon_data` with scene path and type
+5. Add to `GameData.BASE_STATS.current_*_weapon` options if needed
+6. Create upgrade card in `CardPool` using `swap_to_weapon(weapon_name)`
+7. Dynamic upgrade cards will automatically generate for new weapons when equipped
 
 #### Godot-Specific Practices
 - Use `call_deferred()` for scene changes and node operations that need to wait for physics
