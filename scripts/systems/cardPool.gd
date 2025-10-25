@@ -1,250 +1,350 @@
 extends Node
 
 # Cards organized by categories
+# New fields:
+#   "acquisition": "level_up" | "chest" | "both"  -- where the card can appear
+#   "levelable": bool                              -- whether the ability can be leveled
+#   "max_level": int                                -- maximum upgrade level (1 = no upgrades)
 var player_upgrade_cards = [
 	{
 		"id": "max_hp",
 		"name": "Ćevap S Vezom",
 		"description": "Increase max HP by 20.",
 		"apply": healthUp,
-		"cost": 50
+		"cost": 50,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 10
 	},
 	{
 		"id": "reload_speed",
 		"name": "Municija Iz Šverca",
 		"description": "Reload 10% faster.",
 		"apply": reloadUp,
-		"cost": 75
+		"cost": 75,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 10
 	},
 	{
 		"id": "melee_boost",
 		"name": "Baščaršijska Oštrica",
 		"description": "Melee damage +5.",
 		"apply": meleeUp,
-		"cost": 80
+		"cost": 80,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 8
 	},
 	{
 		"id": "melee_speed",
 		"name": "Mlati K'o Komšija",
 		"description": "Melee attack speed +10%.",
 		"apply": meleeSpeedUp,
-		"cost": 90
+		"cost": 90,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 8
 	},
 	{
 		"id": "melee_knockback",
 		"name": "Šaka K'o Cigla",
 		"description": "Melee knockback +50.",
 		"apply": meleeKnockbackUp,
-		"cost": 60
+		"cost": 60,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 6
 	},
 	{
 		"id": "ranged_damage",
 		"name": "Metak Iz Tuzle",
 		"description": "Ranged damage +10.",
 		"apply": rangedDamageUp,
-		"cost": 85
+		"cost": 85,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 10
 	},
 	{
 		"id": "ranged_knockback",
 		"name": "Pucaj petarde",
 		"description": "Ranged knockback +200.",
 		"apply": rangedKnockbackUp,
-		"cost": 70
+		"cost": 70,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 6
 	},
 	{
 		"id": "bullet_speed",
 		"name": "Brzi Ko Prijava na Birou",
 		"description": "Bullet speed +10%.",
 		"apply": bulletSpeedUp,
-		"cost": 65
+		"cost": 65,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 8
 	},
 	{
 		"id": "stari_noz",
 		"name": "Stari Nož",
 		"description": "Melee damage +10, ali -5% speed.",
 		"apply": stariNoz,
-		"cost": 95
+		"cost": 95,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "penzionerski_refleksi",
 		"name": "Penzionerski Refleksi",
 		"description": "Reload speed -10%, health +30.",
 		"apply": penzionerskiRefleksi,
-		"cost": 110
+		"cost": 110,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 5
 	},
 	{
 		"id": "turski_metak",
 		"name": "Turski Metak",
 		"description": "Bullet speed +20%, knockback -100.",
 		"apply": turskiMetak,
-		"cost": 100
+		"cost": 100,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 5
 	},
 	{
 		"id": "letva_pionirska",
 		"name": "Letva iz Pionirske",
 		"description": "Melee knockback +500.",
 		"apply": letvaPionirska,
-		"cost": 120
+		"cost": 120,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "sloboda_narodu",
 		"name": "Sloboda Narodu",
 		"description": "Max HP +50.",
 		"apply": slobodaNarodu,
-		"cost": 130
+		"cost": 130,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 5
 	},
 	{
 		"id": "sejtanova_municija",
 		"name": "Šejtanova Municija",
 		"description": "Ranged damage +15%, reload 15% sporiji.",
 		"apply": sejtanovaMunicija,
-		"cost": 140
-	},
-	{
-		"id": "jaranova_rakija",
-		"name": "Jaranova Rakija",
-		"description": "Heal 50 HP instantly, lose 10 later.",
-		"apply": jaranovaRakija,
-		"cost": 80
+		"cost": 140,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 6
 	}
 ]
 
 var tarik_upgrade_cards = [
-	# Add Tarik-specific upgrade cards here
+	# Tarik stat upgrades (level_up) and Tarik weapon equips (chest)
 	{
 		"id": "tarik_speed",
 		"name": "Brži Tarik",
 		"description": "Tarik se kreće 20% brže.",
 		"apply": tarikSpeedUp,
-		"cost": 90
+		"cost": 90,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 6
 	},
 	{
 		"id": "tarik_damage",
 		"name": "Jači Tarik", 
 		"description": "Tarik čini 15% više štete.",
 		"apply": tarikDamageUp,
-		"cost": 110
+		"cost": 110,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 8
 	},
-	# Tarik weapon upgrades
+	# Tarik weapon equips are chest-only (unlock then can be leveled via Tarik weapon upgrade card)
 	{
 		"id": "tarik_pixel_pistol",
 		"name": "Tarik Pixel Pištolj",
 		"description": "Tarik nosi pixel pištolj - brže pucanje od osnovnog oružja.",
 		"apply": tarikEquipPixelPistol,
-		"cost": 110
+		"cost": 110,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "tarik_pixel_shotgun",
 		"name": "Tarik Pixel Pumparica",
 		"description": "Tarik nosi pixel pumparicu - rastura neprijatelje iz blizine.",
 		"apply": tarikEquipPixelShotgun,
-		"cost": 140
+		"cost": 140,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "tarik_pixel_ak",
 		"name": "Tarik Pixel Kalašnikov",
 		"description": "Tarik nosi pixel AK-47 - stabilno automatsko oružje.",
 		"apply": tarikEquipPixelAK,
-		"cost": 130
+		"cost": 130,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "tarik_m16",
 		"name": "Tarik NATO Standard",
 		"description": "Tarik nosi M16 - precizno pucanje na daljinu.",
 		"apply": tarikEquipM16,
-		"cost": 160
+		"cost": 160,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "tarik_thompson",
 		"name": "Tarik Chicago Style",
 		"description": "Tarik nosi Thompson - klasična automatska puška.",
 		"apply": tarikEquipThompson,
-		"cost": 150
+		"cost": 150,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	}
 ]
 
 var weapon_cards = [
+	# Weapon swap cards = chest acquisition (they grant the weapon or swap it)
 	{
 		"id": "letva",
 		"name": "Udri ga letvom",
 		"description": "Promjeni blisko oruzje na letvu",
 		"apply": swapMeleeToLetva,
-		"cost": 100
+		"cost": 100,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "noz",
 		"name": "Ne raspravljaj se s njim izbodi ga",
 		"description": "Promjeni blisko oruzje na noz",
 		"apply": swapMeleeToNoz,
-		"cost": 80
+		"cost": 80,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pixel_shotgun",
 		"name": "Pixel Pumparica",
 		"description": "Digitalna pumparica s rasponom",
 		"apply": swapRangedToPixelShotgun,
-		"cost": 150
+		"cost": 150,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pixel_ak",
 		"name": "Pixel AK-47",
 		"description": "Automatska puška s rafalom od 3 metka",
 		"apply": swapRangedToPixelAK,
-		"cost": 180
+		"cost": 180,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pixel_m16",
 		"name": "Pixel M16",
 		"description": "Precizna puška s rafalom od 2 metka",
 		"apply": swapRangedToPixelM16,
-		"cost": 170
+		"cost": 170,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pixel_thompson",
 		"name": "Pixel Thompson",
 		"description": "Automatski mitraljez za kontinuiranu paljbu",
 		"apply": swapRangedToPixelThompson,
-		"cost": 200
+		"cost": 200,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pracka",
 		"name": "E reko STAE",
 		"description": "Promjeni dalekometno oruzje na pracku",
 		"apply": swapRangedToPracka,
-		"cost": 120
+		"cost": 120,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pixel_pistol",
 		"name": "Pixel Pištolj",
 		"description": "Moderan digitalni pištolj",
 		"apply": swapRangedToPixelPistol,
-		"cost": 110
+		"cost": 110,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pistolj",
 		"name": "Piu Piu",
 		"description": "Promjeni dalekometno oruzje na pistolj",
 		"apply": swapRangedToPistolj,
-		"cost": 90
+		"cost": 90,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "pumparica",
 		"name": "Raspad sistema",
 		"description": "Promjeni dalekometno oruzje na pumparicu",
 		"apply": swapRangedToPumparica,
-		"cost": 130
+		"cost": 130,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	},
 	{
 		"id": "uzi",
 		"name": "Mali guzi vert",
 		"description": "Promjeni dalekometno oruzje na uzi",
 		"apply": swapRangedToUzi,
-		"cost": 140
+		"cost": 140,
+		"acquisition": "chest",
+		"levelable": false,
+		"max_level": 1
 	}
 ]
 
 # Combined cards for backward compatibility - only unlocked cards will be available
 var cards = []
+
+# Toggle for treating every-other level-up as a chest (temporary behaviour).
+# Use get_event_cards(..., mode="chest"/"level_up") later when chests are implemented.
+var next_event_is_chest: bool = true
+# Last event mode returned by get_event_cards / get_random_cards: "chest" or "level_up"
+var last_event_mode: String = "level_up"
 
 
 func healthUp():
@@ -270,8 +370,6 @@ func rangedKnockbackUp():
 
 func bulletSpeedUp():
 	GameData.player_stats["bullet_speed"] *= 1.1 # 10% faster
-
-
 
 
 func stariNoz():
@@ -300,29 +398,22 @@ func sejtanovaMunicija():
 	GameData.player_stats["ranged_damage"] *= 1.15
 	GameData.player_stats["reload_speed"] *= 0.85
 
-func jaranovaRakija():
-	GameData.player_stats["health"] += 50
-	# Za odgođeno oduzimanje 10 healtha — koristi Timer ako želiš vremensko kašnjenje:
-	var timer = Timer.new()
-	timer.wait_time = 5
-	timer.one_shot = true
-	timer.connect("timeout", Callable(self, "_on_rakija_timeout"))
-	get_tree().root.add_child(timer) # error ovdje poziva .root na null
-	timer.start()
-
-func _on_rakija_timeout():
-	GameData.player_stats["health"] -= 10
-
 # Tarik upgrade functions
 func tarikSpeedUp():
 	# Add Tarik speed upgrade logic here
 	# This would modify Tarik's movement speed stats
-	pass
+	# Prefer to use GameData API if present
+	if GameData.has_method("increment_card_level"):
+		GameData.increment_card_level("tarik_upgrades", "tarik_speed")
+	else:
+		pass
 
 func tarikDamageUp():
 	# Add Tarik damage upgrade logic here  
-	# This would modify Tarik's damage stats
-	pass
+	if GameData.has_method("increment_card_level"):
+		GameData.increment_card_level("tarik_upgrades", "tarik_damage")
+	else:
+		pass
 
 func swapMeleeToLetva():
 	GameData.player.weapon_change("letva", false)
@@ -362,48 +453,7 @@ func swap_to_weapon(weapon_name: String):
 	var is_ranged = WeaponRegistry.is_ranged_weapon(weapon_name)
 	GameData.player.weapon_change(weapon_name, is_ranged)
 
-#func healBoostUp():
-	#GameData.player_stats["ema_burger_heal"] += 10
-#
-#func spidDurationUp():
-	#GameData.player_stats["amer_spid_duration"] += 3
-
-
-func get_random_cards(amount: int) -> Array:
-	# Get only unlocked cards
-	var available_cards = []
-	
-	# Check each category for unlocked cards
-	for card in player_upgrade_cards:
-		if GameData.is_card_unlocked("player_upgrades", card.id):
-			available_cards.append(card)
-			
-	for card in tarik_upgrade_cards:
-		if GameData.is_card_unlocked("tarik_upgrades", card.id):
-			available_cards.append(card)
-			
-	for card in weapon_cards:
-		if GameData.is_card_unlocked("new_weapons", card.id):
-			available_cards.append(card)
-	
-	# Add weapon upgrade card if applicable
-	var weapon_upgrade_card = create_weapon_upgrade_card()
-	if weapon_upgrade_card.size() > 0:
-		available_cards.append(weapon_upgrade_card)
-	
-	# Add Tarik weapon upgrade card if applicable
-	var tarik_weapon_upgrade_card = create_tarik_weapon_upgrade_card()
-	if tarik_weapon_upgrade_card.size() > 0:
-		available_cards.append(tarik_weapon_upgrade_card)
-	
-	# If no cards are unlocked, return empty array
-	if available_cards.size() == 0:
-		return []
-	
-	# Shuffle and return requested amount
-	available_cards.shuffle()
-	return available_cards.slice(0, min(amount, available_cards.size()))
-
+# Utility: get card list by category (unchanged semantics)
 func get_cards_by_category(category: String) -> Array:
 	match category:
 		"player_upgrades":
@@ -415,6 +465,7 @@ func get_cards_by_category(category: String) -> Array:
 		_:
 			return []
 
+# Safe getter for a card object by id across categories
 func get_card_by_id(card_id: String) -> Dictionary:
 	# Search all categories for the card
 	for card in player_upgrade_cards:
@@ -428,43 +479,7 @@ func get_card_by_id(card_id: String) -> Dictionary:
 			return card
 	return {}
 
-# === TARIK WEAPON FUNCTIONS ===
-func tarikEquipPixelPistol():
-	var tarik = get_tarik_reference()
-	if tarik:
-		tarik.equip_weapon("pixel_pistol")
-
-func tarikEquipPixelShotgun():
-	var tarik = get_tarik_reference()
-	if tarik:
-		tarik.equip_weapon("pixel_shotgun")
-
-func tarikEquipPixelAK():
-	var tarik = get_tarik_reference()
-	if tarik:
-		tarik.equip_weapon("pixel_ak")
-
-func tarikEquipM16():
-	var tarik = get_tarik_reference()
-	if tarik:
-		tarik.equip_weapon("pixel_m16")
-
-func tarikEquipThompson():
-	var tarik = get_tarik_reference()
-	if tarik:
-		tarik.equip_weapon("pixel_thompson")
-
-# Helper function to find Tarik in the scene
-func get_tarik_reference():
-	# Use GameData reference (similar to how player reference works)
-	var tarik = GameData.tarik
-	
-	if not tarik:
-		print("ERROR: Could not find Tarik to equip weapon! Make sure Tarik is initialized.")
-	
-	return tarik
-
-# Create dynamic weapon upgrade card based on current weapon
+# === Dynamic weapon upgrade cards (level_up) ===
 func create_weapon_upgrade_card() -> Dictionary:
 	if not GameData.player:
 		return {}
@@ -491,7 +506,10 @@ func create_weapon_upgrade_card() -> Dictionary:
 		"name": "Nadogradi " + weapon_info.display_name,
 		"description": "Nadogradi " + weapon_info.display_name + " na nivo " + str(next_level) + "/10 (šteta: " + str(int(next_damage)) + ")",
 		"apply": upgrade_current_weapon,
-		"cost": cost
+		"cost": cost,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 10
 	}
 
 # Function to upgrade the current weapon
@@ -532,7 +550,10 @@ func create_tarik_weapon_upgrade_card() -> Dictionary:
 		"name": "Nadogradi Tarikovo Oružje",
 		"description": "Nadogradi Tarikov " + weapon_display_name + " na nivo " + str(next_level) + "/10 (šteta: " + str(int(next_damage)) + ")",
 		"apply": upgrade_tarik_weapon,
-		"cost": cost
+		"cost": cost,
+		"acquisition": "level_up",
+		"levelable": true,
+		"max_level": 10
 	}
 
 # Function to upgrade Tarik's current weapon
@@ -548,3 +569,240 @@ func upgrade_tarik_weapon():
 		print("Tarik's weapon upgraded successfully!")
 	else:
 		print("ERROR: Tarik's current weapon cannot be upgraded!")
+
+# === TARIK WEAPON FUNCTIONS ===
+func tarikEquipPixelPistol():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_pistol")
+
+func tarikEquipPixelShotgun():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_shotgun")
+
+func tarikEquipPixelAK():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_ak")
+
+func tarikEquipM16():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_m16")
+
+func tarikEquipThompson():
+	var tarik = get_tarik_reference()
+	if tarik:
+		tarik.equip_weapon("pixel_thompson")
+
+# Helper function to find Tarik in the scene
+func get_tarik_reference():
+	# Use GameData reference (similar to how player reference works)
+	var tarik = GameData.tarik
+	
+	if not tarik:
+		print("ERROR: Could not find Tarik to equip weapon! Make sure Tarik is initialized.")
+	
+	return tarik
+
+# === New event helpers ===
+# Safe accessor for a card's current level (relies on GameData if possible)
+func _get_card_level(category: String, card_id: String) -> int:
+	# Prefer GameData API if present
+	if GameData.has_method("get_card_level"):
+		return GameData.get_card_level(category, card_id)
+	# Common GameData storage fallbacks
+	if "card_levels" in GameData:
+		var key = category + ":" + card_id
+		if GameData.card_levels.has(key):
+			return int(GameData.card_levels[key])
+	return 0
+
+# Check whether a card is unlocked in the upgrades menu (persistent purchase)
+func _is_card_unlocked_persistent(category: String, card_id: String) -> bool:
+	if GameData.has_method("is_card_unlocked"):
+		return GameData.is_card_unlocked(category, card_id)
+	# Fallback structure
+	if "unlocked_cards" in GameData:
+		if GameData.unlocked_cards.has(category):
+			return card_id in GameData.unlocked_cards[category]
+	return false
+
+# Check whether the player currently has the card in this run
+func _is_card_in_run(category: String, card_id: String) -> bool:
+	# Prefer GameData API if present
+	if GameData.has_method("has_run_card"):
+		return GameData.has_run_card(category, card_id)
+	# Fallback: check run_data table for owned cards (common pattern)
+	if "run_data" in GameData and "owned_cards" in GameData.run_data:
+		var key = category + ":" + card_id
+		return GameData.run_data.owned_cards.has(key) and GameData.run_data.owned_cards[key]
+	return false
+
+# Grant a card to the current run (called when picking a chest card)
+func _grant_card_to_run(category: String, card_dict: Dictionary) -> void:
+	var card_id = card_dict.id
+	# Prefer GameData API
+	if GameData.has_method("grant_run_card"):
+		GameData.grant_run_card(category, card_id)
+		# After recording ownership, apply immediate effect for chest-type cards (weapon equips, swaps)
+		if card_dict.has("apply"):
+			var ap = card_dict["apply"]
+			if ap is Callable:
+				ap.call()
+		return
+	if GameData.has_method("add_run_card"):
+		GameData.add_run_card(category, card_id)
+		if card_dict.has("apply"):
+			var ap2 = card_dict["apply"]
+			if ap2 is Callable:
+				ap2.call()
+		return
+	# Last-resort: mark in run_data structure if available
+	if "run_data" in GameData:
+		if not ("owned_cards" in GameData.run_data):
+			GameData.run_data.owned_cards = {}
+		GameData.run_data.owned_cards[category + ":" + card_id] = true
+		if card_dict.has("apply"):
+			var ap3 = card_dict["apply"]
+			if ap3 is Callable:
+				ap3.call()
+
+# Level up a card (called when choosing a level-up card)
+func _level_up_card(category: String, card_dict: Dictionary) -> void:
+	var card_id = card_dict.id
+	# Prefer GameData API
+	if GameData.has_method("increment_card_level"):
+		GameData.increment_card_level(category, card_id)
+		return
+	# If GameData doesn't provide increment_card_level we store the level locally
+	# Fallback: store level in GameData.card_levels
+	if not ("card_levels" in GameData):
+		GameData.card_levels = {}
+	var key = category + ":" + card_id
+	var current = 0
+	if GameData.card_levels.has(key):
+		current = int(GameData.card_levels[key])
+	GameData.card_levels[key] = current + 1
+
+# Get chest choices: unlocked in upgrades menu but not yet granted this run,
+# and allowed to be given by chest (acquisition == "chest" or "both").
+func get_chest_choices(amount: int) -> Array:
+	var pool = []
+	# player upgrades
+	for card in player_upgrade_cards:
+		var acquisition = card.get("acquisition","chest")
+		if acquisition == "chest" or acquisition == "both":
+			if _is_card_unlocked_persistent("player_upgrades", card.id) and not _is_card_in_run("player_upgrades", card.id):
+				var c = card.duplicate()
+				c["category"] = "player_upgrades"
+				pool.append(c)
+	# tarik upgrades
+	for card in tarik_upgrade_cards:
+		var acquisition = card.get("acquisition","chest")
+		if acquisition == "chest" or acquisition == "both":
+			if _is_card_unlocked_persistent("tarik_upgrades", card.id) and not _is_card_in_run("tarik_upgrades", card.id):
+				var c2 = card.duplicate()
+				c2["category"] = "tarik_upgrades"
+				pool.append(c2)
+	# weapons
+	for card in weapon_cards:
+		var acquisition = card.get("acquisition","chest")
+		if acquisition == "chest" or acquisition == "both":
+			if _is_card_unlocked_persistent("new_weapons", card.id) and not _is_card_in_run("new_weapons", card.id):
+				var c3 = card.duplicate()
+				c3["category"] = "new_weapons"
+				pool.append(c3)
+	# dynamic: allow weapon equips if unlocked persistently (weapon equips are in tarik/player lists)
+	# Shuffle and slice
+	if pool.size() == 0:
+		return []
+	pool.shuffle()
+	return pool.slice(0, min(amount, pool.size()))
+
+# Get level-up choices: cards that are present in the run and are levelable and not at max level
+func get_level_up_choices(amount: int) -> Array:
+	var pool = []
+	for card in player_upgrade_cards:
+		if card.get("levelable", false):
+			var lvl = _get_card_level("player_upgrades", card.id)
+			if _is_card_in_run("player_upgrades", card.id) and lvl < card.get("max_level", 1):
+				var cp = card.duplicate()
+				cp["category"] = "player_upgrades"
+				cp["level"] = lvl
+				pool.append(cp)
+	for card in tarik_upgrade_cards:
+		if card.get("levelable", false):
+			var lvl2 = _get_card_level("tarik_upgrades", card.id)
+			if _is_card_in_run("tarik_upgrades", card.id) and lvl2 < card.get("max_level", 1):
+				var ct = card.duplicate()
+				ct["category"] = "tarik_upgrades"
+				ct["level"] = lvl2
+				pool.append(ct)
+	# Player's current weapon and Tarik's weapon upgrades handled via dynamic functions
+	var player_weapon_card = create_weapon_upgrade_card()
+	if player_weapon_card.size() > 0:
+		# treat as a level-up choice if player's weapon supports it
+		var pw = player_weapon_card.duplicate()
+		pw["category"] = "player_weapon"
+		pw["level"] = _get_card_level("player_weapon", "upgrade_current_weapon")
+		pool.append(pw)
+	var tarik_weapon_card = create_tarik_weapon_upgrade_card()
+	if tarik_weapon_card.size() > 0:
+		var tw = tarik_weapon_card.duplicate()
+		tw["category"] = "tarik_weapon"
+		tw["level"] = _get_card_level("tarik_weapon", "upgrade_tarik_weapon")
+		pool.append(tw)
+	
+	if pool.size() == 0:
+		return []
+	pool.shuffle()
+	return pool.slice(0, min(amount, pool.size()))
+
+# Generic event card getter:
+# mode = "auto" (default) toggles chest/level_up each call (temporary behaviour)
+# mode = "chest" forces chest choices
+# mode = "level_up" forces level-up choices
+func get_event_cards(amount: int, mode: String = "auto") -> Array:
+	var is_chest = false
+	if mode == "chest":
+		is_chest = true
+	elif mode == "level_up":
+		is_chest = false
+	else:
+		is_chest = next_event_is_chest
+		next_event_is_chest = not next_event_is_chest
+	
+	if is_chest:
+		last_event_mode = "chest"
+		return get_chest_choices(amount)
+	last_event_mode = "level_up"
+	return get_level_up_choices(amount)
+
+# Apply selection from a chest (grant new ability / swap weapon)
+# selection is the dictionary returned by get_chest_choices entries: {"card": card, "category": cat}
+func apply_chest_selection(selection: Dictionary) -> void:
+	if not selection:
+		return
+	# selection is now a flat card dict with a "category" field
+	var card = selection
+	var category = selection.get("category", "")
+	# grant persistent-run ability or call apply
+	_grant_card_to_run(category, card)
+
+# Apply selection from a level-up (improve an existing ability)
+# selection is the dictionary returned by get_level_up_choices entries: {"card": card, "category": cat}
+func apply_levelup_selection(selection: Dictionary) -> void:
+	if not selection:
+		return
+	# selection is now a flat card dict with a "category" field
+	var card = selection
+	var category = selection.get("category", "")
+	# increment level (use GameData API if exists) or call apply directly
+	_level_up_card(category, card)
+
+# Existing helper: get random cards (kept for backward compatibility)
+# Now delegates to event system with auto toggling behaviour
+func get_random_cards(amount: int) -> Array:
+	return get_event_cards(amount, "auto")

@@ -19,6 +19,9 @@ var unlocked_cards = {
 	"new_weapons": ["pixel_shotgun"]
 }
 
+# Per-card persistent levels (key = "category:card_id")
+var card_levels = {}
+
 var run_number = 0
 
 # Base stats for reference (you can tweak these)
@@ -32,7 +35,7 @@ const BASE_STATS = {
 	"ranged_knockback": 200,
 	"reload_speed": 1.0,
 	"bullet_speed": 1.0,
-	"current_ranged_weapon": "pixel_shotgun",
+	"current_ranged_weapon": "pixel_thompson",
 	"ema_burger_heal": 30,
 	"amer_spid_duration": 12,
 	"movement_speed": 100 
@@ -61,6 +64,8 @@ var BASE_RUN_DATA = {
 	"klosara_ubijeno": 0,
 	"dashera_ubijeno": 0,
 	"valova_prosao": 0
+	# owned_cards will be populated at the start of each run
+	,"owned_cards": {}
 }
 
 var run_data = {
@@ -109,7 +114,11 @@ func apply_upgrades():
 func reset_run_data():
 	run_number += 1
 	apply_upgrades()
-	run_data = BASE_RUN_DATA
+	# reset run-specific counters and owned cards
+	run_data = BASE_RUN_DATA.duplicate()
+	# ensure owned_cards is a fresh dict for this run
+	if not run_data.has("owned_cards"):
+		run_data["owned_cards"] = {}
 
 func upgrade(stat: String, cost: int):
 	if currency >= cost and upgrades.has(stat):
@@ -133,6 +142,52 @@ func upgrade_ranged_weapon_level():
 func upgrade_movement_speed():
 	var cost = 120 + (upgrades.movement_speed_level * 60)
 	return upgrade("movement_speed_level", cost)
+
+
+# --- Run / card APIs used by CardPool ---
+func grant_run_card(category: String, card_id: String) -> void:
+	# Record that this card is owned for the current run
+	if not ("run_data" in self):
+		run_data = BASE_RUN_DATA.duplicate()
+	if not ("owned_cards" in run_data):
+		run_data["owned_cards"] = {}
+	run_data["owned_cards"][category + ":" + card_id] = true
+
+func add_run_card(category: String, card_id: String) -> void:
+	# alias for backward compatibility
+	grant_run_card(category, card_id)
+
+func has_run_card(category: String, card_id: String) -> bool:
+	if not ("run_data" in self):
+		return false
+	if not ("owned_cards" in run_data):
+		return false
+	var key = category + ":" + card_id
+	return run_data["owned_cards"].has(key) and run_data["owned_cards"][key]
+
+func get_run_cards(category: String) -> Array:
+	var out = []
+	if not ("run_data" in self) or not ("owned_cards" in run_data):
+		return out
+	for k in run_data["owned_cards"].keys():
+		if k.begins_with(category + ":"):
+			out.append(k.split(":")[1])
+	return out
+
+func increment_card_level(category: String, card_id: String) -> int:
+	var key = category + ":" + card_id
+	var current = 0
+	if card_levels.has(key):
+		current = int(card_levels[key])
+	current += 1
+	card_levels[key] = current
+	return current
+
+func get_card_level(category: String, card_id: String) -> int:
+	var key = category + ":" + card_id
+	if card_levels.has(key):
+		return int(card_levels[key])
+	return 0
 
 # Card unlock functions
 func unlock_card(category: String, card_id: String, cost: int) -> bool:

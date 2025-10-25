@@ -10,6 +10,8 @@ func setup(uiLayer):
 	if uiLayer:
 		level_up_ui = LevelUpUI.instantiate()
 		uiLayer.add_child(level_up_ui)
+		# give the UI a reference to the CardPool instance so it can apply selections
+		level_up_ui.card_pool = CardPool
 		level_up_ui.hide()
 	else:
 		push_error("Camera2D not found during setup!")
@@ -17,6 +19,8 @@ func setup(uiLayer):
 func trigger_level_up():
 	if level_up_ui:
 		var cards = CardPool.get_random_cards(3)
-		level_up_ui.show_level_up(cards)
+		# pass the event mode so the UI knows whether this is a chest or a level-up
+		var mode = CardPool.last_event_mode
+		level_up_ui.show_level_up(cards, mode)
 	else:
 		push_error("LevelUp UI not initialized before trigger!")
