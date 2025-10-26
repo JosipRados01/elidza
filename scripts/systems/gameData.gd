@@ -211,6 +211,29 @@ func get_all_unlocked_cards() -> Array:
 	all_cards += unlocked_cards.new_weapons
 	return all_cards
 
+
+func has_unowned_unlocked_cards() -> bool:
+	# Return true if there exists at least one unlocked card (in any category)
+	# that is not yet owned in this run (run_data.owned_cards).
+	var unlocked_keys = []
+	# Build list of category:id pairs for unlocked cards
+	for id in unlocked_cards.player_upgrades:
+		unlocked_keys.append({"category":"player_upgrades","id":id})
+	for id in unlocked_cards.tarik_upgrades:
+		unlocked_keys.append({"category":"tarik_upgrades","id":id})
+	for id in unlocked_cards.new_weapons:
+		unlocked_keys.append({"category":"new_weapons","id":id})
+
+	if not ("run_data" in self) or not ("owned_cards" in run_data):
+		# If run_data not initialized, treat as having unowned unlocked cards
+		return unlocked_keys.size() > 0
+
+	for entry in unlocked_keys:
+		var key = entry.category + ":" + entry.id
+		if not run_data["owned_cards"].has(key):
+			return true
+	return false
+
 func reset_unlocked_cards():
 	# Reset to default unlocked cards - only pixel weapons for debugging
 	unlocked_cards = {
@@ -230,4 +253,5 @@ func add_xp(amount: int):
 		xp -= xp_needed
 		level += 1
 		xp_needed = int(xp_needed * 1.2)  # exponential growth
-		LevelUpManager.trigger_level_up()
+		# Trigger a level_up event (explicit)
+		LevelUpManager.trigger_level_up("level_up")

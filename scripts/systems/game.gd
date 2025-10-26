@@ -19,7 +19,19 @@ extends Node2D
 #func _on_enemy_spawn_timer_timeout() -> void:
 	#spawn_mob()
 
-const PIGEON_SCENE = preload("res://scenes/enemies/golubiro_spijuniro.tscn") 
+const PIGEON_SCENE = preload("res://scenes/enemies/golubiro_spijuniro.tscn")
+const CHEST_SCENE = preload("res://scenes/components/chest.tscn")
+
+# Chest spawn timing config (seconds)
+const CHEST_SPAWN_INITIAL := 20.0
+const CHEST_SPAWN_INCREMENT := 15.0
+const CHEST_SPAWN_MAX := 120.0
+
+# Map spawn bounds (reused from pigeon spawning ranges)
+const MAP_X_MIN := -2070
+const MAP_X_MAX := 8200
+const MAP_Y_MIN := -100
+const MAP_Y_MAX := 1300
 
 func _ready():
 	var uiLayer = %upgradeUiLayer
@@ -27,6 +39,9 @@ func _ready():
 	
 	spawn_pigeons(30)
 	spawn_tarik()
+
+	# Start chest spawner in background
+	call_deferred("_start_chest_spawner")
 	
 
 func spawn_tarik():
@@ -60,6 +75,39 @@ func spawn_pigeons(count: int) -> void:
 		pigeon.scale = Vector2(scale_factor, scale_factor)
 
 		add_child(pigeon)
+
+
+func _start_chest_spawner() -> void:
+	# Runs in background and spawns chests periodically. Interval grows over time.
+	var interval = CHEST_SPAWN_INITIAL
+	while true:
+		# Wait for next spawn interval
+		await get_tree().create_timer(interval).timeout
+
+		# If player has no unlocked-but-unowned ability cards left, skip spawning
+		var can_spawn = true
+		# Use GameData helper if available (GameData is autoloaded in this project)
+		if GameData:
+			if not GameData.has_unowned_unlocked_cards():
+				can_spawn = false
+
+		if not can_spawn:
+			# No cards left to give; delay and check again later
+			print("[ChestSpawner] No unowned unlocked cards left; skipping spawn until available")
+			# Wait a bit before rechecking to avoid tight loop
+			await get_tree().create_timer(10.0).timeout
+			continue
+
+		# Instantiate chest and place at a random map position
+		var chest = CHEST_SCENE.instantiate()
+		var x_pos = randf_range(MAP_X_MIN, MAP_X_MAX)
+		var y_pos = randf_range(MAP_Y_MIN, MAP_Y_MAX)
+		chest.global_position = Vector2(x_pos, y_pos)
+		get_tree().current_scene.add_child(chest)
+		print("[ChestSpawner] Spawned chest at ", chest.global_position, " next interval=", interval)
+
+		# Increase the interval for next spawn, up to max
+		interval = clamp(interval + CHEST_SPAWN_INCREMENT, CHEST_SPAWN_INITIAL, CHEST_SPAWN_MAX)
 
 
 

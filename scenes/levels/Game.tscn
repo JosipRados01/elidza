@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://ckwbu1hmsnq4b"]
+[gd_scene load_steps=16 format=3 uid="uid://ckwbu1hmsnq4b"]
 
 [ext_resource type="Script" uid="uid://6cck6u151hu" path="res://scripts/systems/game.gd" id="1_sb48q"]
 [ext_resource type="PackedScene" uid="uid://cgsj5or7xlf2r" path="res://scenes/player/elidza_player.tscn" id="1_xkndl"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cjxl7kgpd5hjd" path="res://assets/textures/backgrounds/PozadinaSebilj.png" id="6_2vekm"]
 [ext_resource type="Texture2D" uid="uid://bjgenjhss1u20" path="res://assets/textures/backgrounds/sebiljUpscaled.png" id="7_2vekm"]
 [ext_resource type="Script" uid="uid://dtvaehgiss1a3" path="res://scripts/systems/wave_manager.gd" id="8_joorw"]
+[ext_resource type="PackedScene" uid="uid://d358qhtv47xsi" path="res://scenes/components/chest.tscn" id="10_3wwbv"]
 
 [sub_resource type="Curve2D" id="Curve2D_sb48q"]
 _data = {
@@ -131,5 +132,8 @@ shape = SubResource("RectangleShape2D_joorw")
 [node name="MakrerZaGledanje" type="Marker2D" parent="."]
 position = Vector2(12, 1360)
 scale = Vector2(0.731462, 1.24777)
+
+[node name="Node2D" parent="." instance=ExtResource("10_3wwbv")]
+position = Vector2(2614.52, 569.195)
 
 [connection signal="health_depleated" from="Player" to="." method="_on_player_health_depleated"]

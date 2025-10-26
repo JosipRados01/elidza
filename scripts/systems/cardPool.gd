@@ -342,9 +342,8 @@ var cards = []
 
 # Toggle for treating every-other level-up as a chest (temporary behaviour).
 # Use get_event_cards(..., mode="chest"/"level_up") later when chests are implemented.
-var next_event_is_chest: bool = true
-# Last event mode returned by get_event_cards / get_random_cards: "chest" or "level_up"
-var last_event_mode: String = "level_up"
+# Deprecated auto-toggle behaviour removed: callers must explicitly request "chest" or "level_up"
+## (keep backward-compatible functions below)
 
 
 func healthUp():
@@ -478,6 +477,20 @@ func get_card_by_id(card_id: String) -> Dictionary:
 		if card.id == card_id:
 			return card
 	return {}
+
+# Helper: pick a random entry from a pool avoiding used ids.
+# Moved to top-level so it can be called like a normal function from multiple places.
+func _pick_from_pool(pool: Array, used_ids: Dictionary) -> Dictionary:
+	var available = []
+	for p in pool:
+		if not used_ids.has(p.id):
+			available.append(p)
+	if available.size() == 0:
+		return {}
+	available.shuffle()
+	var sel = available[0]
+	used_ids[sel.id] = true
+	return sel
 
 # === Dynamic weapon upgrade cards (level_up) ===
 func create_weapon_upgrade_card() -> Dictionary:
@@ -689,7 +702,10 @@ func _level_up_card(category: String, card_dict: Dictionary) -> void:
 # Get chest choices: unlocked in upgrades menu but not yet granted this run,
 # and allowed to be given by chest (acquisition == "chest" or "both").
 func get_chest_choices(amount: int) -> Array:
-	var pool = []
+	# Build category-specific pools (do not slice yet)
+	var player_pool = []
+	var tarik_pool = []
+	var weapon_pool = []
 	# player upgrades
 	for card in player_upgrade_cards:
 		var acquisition = card.get("acquisition","chest")
@@ -697,7 +713,7 @@ func get_chest_choices(amount: int) -> Array:
 			if _is_card_unlocked_persistent("player_upgrades", card.id) and not _is_card_in_run("player_upgrades", card.id):
 				var c = card.duplicate()
 				c["category"] = "player_upgrades"
-				pool.append(c)
+				player_pool.append(c)
 	# tarik upgrades
 	for card in tarik_upgrade_cards:
 		var acquisition = card.get("acquisition","chest")
@@ -705,7 +721,7 @@ func get_chest_choices(amount: int) -> Array:
 			if _is_card_unlocked_persistent("tarik_upgrades", card.id) and not _is_card_in_run("tarik_upgrades", card.id):
 				var c2 = card.duplicate()
 				c2["category"] = "tarik_upgrades"
-				pool.append(c2)
+				tarik_pool.append(c2)
 	# weapons
 	for card in weapon_cards:
 		var acquisition = card.get("acquisition","chest")
@@ -713,17 +729,58 @@ func get_chest_choices(amount: int) -> Array:
 			if _is_card_unlocked_persistent("new_weapons", card.id) and not _is_card_in_run("new_weapons", card.id):
 				var c3 = card.duplicate()
 				c3["category"] = "new_weapons"
-				pool.append(c3)
-	# dynamic: allow weapon equips if unlocked persistently (weapon equips are in tarik/player lists)
-	# Shuffle and slice
-	if pool.size() == 0:
-		return []
-	pool.shuffle()
-	return pool.slice(0, min(amount, pool.size()))
+				weapon_pool.append(c3)
+
+	# Also include any dynamic equips that might be available (for chest these are in tarik/player lists)
+	# Now pick in order: weapon -> tarik -> player, filling remaining slots from any pool if needed
+	var chosen = []
+	var used_ids = {}
+
+	# helper to pick random from a pool, avoiding used ids
+	# uses top-level _pick_from_pool
+
+	# weapon slot (prefer new_weapons)
+	var w = _pick_from_pool(weapon_pool, used_ids)
+	if w.size() > 0:
+		chosen.append(w)
+
+	# tarik slot
+	var t = _pick_from_pool(tarik_pool, used_ids)
+	if t.size() > 0:
+		chosen.append(t)
+
+	# player slot
+	var p = _pick_from_pool(player_pool, used_ids)
+	if p.size() > 0:
+		chosen.append(p)
+
+	# If we still need more cards, create a combined pool and fill
+	if chosen.size() < amount:
+		var combined = []
+		combined += weapon_pool
+		combined += tarik_pool
+		combined += player_pool
+		# remove duplicates and already used
+		var remaining = []
+		for c in combined:
+			if not used_ids.has(c.id):
+				remaining.append(c)
+		if remaining.size() > 0:
+			remaining.shuffle()
+			var need = amount - chosen.size()
+			for i in range(min(need, remaining.size())):
+				used_ids[remaining[i].id] = true
+				chosen.append(remaining[i])
+
+	return chosen
 
 # Get level-up choices: cards that are present in the run and are levelable and not at max level
 func get_level_up_choices(amount: int) -> Array:
-	var pool = []
+	# Build pools for level-upable cards
+	var player_pool = []
+	var tarik_pool = []
+	var weapon_pool = []
+
 	for card in player_upgrade_cards:
 		if card.get("levelable", false):
 			var lvl = _get_card_level("player_upgrades", card.id)
@@ -731,7 +788,7 @@ func get_level_up_choices(amount: int) -> Array:
 				var cp = card.duplicate()
 				cp["category"] = "player_upgrades"
 				cp["level"] = lvl
-				pool.append(cp)
+				player_pool.append(cp)
 	for card in tarik_upgrade_cards:
 		if card.get("levelable", false):
 			var lvl2 = _get_card_level("tarik_upgrades", card.id)
@@ -739,45 +796,63 @@ func get_level_up_choices(amount: int) -> Array:
 				var ct = card.duplicate()
 				ct["category"] = "tarik_upgrades"
 				ct["level"] = lvl2
-				pool.append(ct)
-	# Player's current weapon and Tarik's weapon upgrades handled via dynamic functions
+				tarik_pool.append(ct)
+	# dynamic weapon upgrade cards for player/tarik
 	var player_weapon_card = create_weapon_upgrade_card()
 	if player_weapon_card.size() > 0:
-		# treat as a level-up choice if player's weapon supports it
 		var pw = player_weapon_card.duplicate()
 		pw["category"] = "player_weapon"
 		pw["level"] = _get_card_level("player_weapon", "upgrade_current_weapon")
-		pool.append(pw)
+		weapon_pool.append(pw)
 	var tarik_weapon_card = create_tarik_weapon_upgrade_card()
 	if tarik_weapon_card.size() > 0:
 		var tw = tarik_weapon_card.duplicate()
 		tw["category"] = "tarik_weapon"
 		tw["level"] = _get_card_level("tarik_weapon", "upgrade_tarik_weapon")
-		pool.append(tw)
-	
-	if pool.size() == 0:
-		return []
-	pool.shuffle()
-	return pool.slice(0, min(amount, pool.size()))
+		weapon_pool.append(tw)
+
+	# Now pick in order: weapon -> tarik -> player
+	var chosen = []
+	var used_ids = {}
+
+	# Now pick in order: weapon -> tarik -> player
+	var w = _pick_from_pool(weapon_pool, used_ids)
+	if w.size() > 0:
+		chosen.append(w)
+	var t = _pick_from_pool(tarik_pool, used_ids)
+	if t.size() > 0:
+		chosen.append(t)
+	var p = _pick_from_pool(player_pool, used_ids)
+	if p.size() > 0:
+		chosen.append(p)
+
+	# Fill remaining from combined pool
+	if chosen.size() < amount:
+		var combined = []
+		combined += weapon_pool
+		combined += tarik_pool
+		combined += player_pool
+		var remaining = []
+		for c in combined:
+			if not used_ids.has(c.id):
+				remaining.append(c)
+		if remaining.size() > 0:
+			remaining.shuffle()
+			var need = amount - chosen.size()
+			for i in range(min(need, remaining.size())):
+				used_ids[remaining[i].id] = true
+				chosen.append(remaining[i])
+
+	return chosen
 
 # Generic event card getter:
 # mode = "auto" (default) toggles chest/level_up each call (temporary behaviour)
 # mode = "chest" forces chest choices
 # mode = "level_up" forces level-up choices
-func get_event_cards(amount: int, mode: String = "auto") -> Array:
-	var is_chest = false
+func get_event_cards(amount: int, mode: String = "level_up") -> Array:
+	# mode must be exactly "chest" or "level_up"; default to "level_up" for clarity
 	if mode == "chest":
-		is_chest = true
-	elif mode == "level_up":
-		is_chest = false
-	else:
-		is_chest = next_event_is_chest
-		next_event_is_chest = not next_event_is_chest
-	
-	if is_chest:
-		last_event_mode = "chest"
 		return get_chest_choices(amount)
-	last_event_mode = "level_up"
 	return get_level_up_choices(amount)
 
 # Apply selection from a chest (grant new ability / swap weapon)
@@ -805,4 +880,5 @@ func apply_levelup_selection(selection: Dictionary) -> void:
 # Existing helper: get random cards (kept for backward compatibility)
 # Now delegates to event system with auto toggling behaviour
 func get_random_cards(amount: int) -> Array:
-	return get_event_cards(amount, "auto")
+	# kept for compatibility: return level-up choices by default
+	return get_event_cards(amount, "level_up")
