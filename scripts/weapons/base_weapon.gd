@@ -20,6 +20,14 @@ var is_equipped := false
 
 func _ready():
 	setup_weapon()
+	# Load weapon level from GameData if it exists
+	load_weapon_level()
+
+# Load saved weapon level from GameData
+func load_weapon_level():
+	if GameData and GameData.has_method("get_weapon_level"):
+		weapon_level = GameData.get_weapon_level(weapon_name)
+		print("[BaseWeapon] Loaded ", weapon_name, " at level ", weapon_level)
 
 # Virtual method - override in child classes
 func setup_weapon():
@@ -46,8 +54,17 @@ func get_effective_damage() -> float:
 func levelUp():
 	weapon_level += 1
 	print(weapon_name + " upgraded to level " + str(weapon_level))
+	# Save the new level to GameData so it persists across weapon swaps
+	if GameData and GameData.has_method("set_weapon_level"):
+		GameData.set_weapon_level(weapon_name, weapon_level)
 	# Virtual method - override in child classes for special level effects
 	on_level_up()
+
+# Set weapon to a specific level (used when swapping weapons)
+func set_to_level(target_level: int):
+	# Apply all level-ups from current level to target level
+	while weapon_level < target_level and weapon_level < 10:
+		levelUp()
 
 # Virtual method - override in child classes for special effects on level up
 func on_level_up():

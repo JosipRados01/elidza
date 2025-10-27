@@ -22,6 +22,10 @@ var unlocked_cards = {
 # Per-card persistent levels (key = "category:card_id")
 var card_levels = {}
 
+# Per-weapon levels within current run (key = weapon_name, value = level)
+# These persist across weapon swaps in the same run but reset between runs
+var weapon_levels = {}
+
 var run_number = 0
 
 # Base stats for reference (you can tweak these)
@@ -119,6 +123,8 @@ func reset_run_data():
 	# ensure owned_cards is a fresh dict for this run
 	if not run_data.has("owned_cards"):
 		run_data["owned_cards"] = {}
+	# reset weapon levels for new run
+	weapon_levels = {}
 
 func upgrade(stat: String, cost: int):
 	if currency >= cost and upgrades.has(stat):
@@ -254,3 +260,33 @@ func add_xp(amount: int):
 		xp_needed = int(xp_needed * 1.2)  # exponential growth
 		# Trigger a level_up event (explicit)
 		LevelUpManager.trigger_level_up("level_up")
+
+# --- Weapon Level Management ---
+# Get the current level of a specific weapon (defaults to 1 if never leveled)
+func get_weapon_level(weapon_name: String) -> int:
+	if weapon_levels.has(weapon_name):
+		return weapon_levels[weapon_name]
+	return 1
+
+# Set the level of a specific weapon (only stores currently equipped weapon)
+func set_weapon_level(weapon_name: String, level: int) -> void:
+	# Clear all weapon levels and only store the current one
+	weapon_levels.clear()
+	weapon_levels[weapon_name] = max(1, level)  # Ensure level is at least 1
+
+# Increment weapon level and return new level
+func increment_weapon_level(weapon_name: String) -> int:
+	var current_level = get_weapon_level(weapon_name)
+	var new_level = min(current_level + 1, 10)  # Cap at level 10
+	set_weapon_level(weapon_name, new_level)
+	return new_level
+
+# Calculate target level when swapping weapons (same, +1, or -1 from current)
+# Always applies variance, even when swapping to previously used weapons
+func calculate_swap_weapon_level(from_weapon: String) -> int:
+	var from_level = get_weapon_level(from_weapon)
+	
+	# Apply random variance of -1, 0, or +1 to current weapon level
+	var variance = randi() % 3 - 1  # -1, 0, or 1
+	var target_level = clamp(from_level + variance, 1, 10)
+	return target_level

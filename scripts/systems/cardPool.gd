@@ -12,7 +12,7 @@ var player_upgrade_cards = [
 		"description": "Increase max HP by 20.",
 		"apply": healthUp,
 		"cost": 50,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 10
 	},
@@ -22,7 +22,7 @@ var player_upgrade_cards = [
 		"description": "Reload 10% faster.",
 		"apply": reloadUp,
 		"cost": 75,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 10
 	},
@@ -32,7 +32,7 @@ var player_upgrade_cards = [
 		"description": "Melee damage +5.",
 		"apply": meleeUp,
 		"cost": 80,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 8
 	},
@@ -42,7 +42,7 @@ var player_upgrade_cards = [
 		"description": "Melee attack speed +10%.",
 		"apply": meleeSpeedUp,
 		"cost": 90,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 8
 	},
@@ -52,7 +52,7 @@ var player_upgrade_cards = [
 		"description": "Melee knockback +50.",
 		"apply": meleeKnockbackUp,
 		"cost": 60,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 6
 	},
@@ -62,7 +62,7 @@ var player_upgrade_cards = [
 		"description": "Ranged damage +10.",
 		"apply": rangedDamageUp,
 		"cost": 85,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 10
 	},
@@ -72,7 +72,7 @@ var player_upgrade_cards = [
 		"description": "Ranged knockback +200.",
 		"apply": rangedKnockbackUp,
 		"cost": 70,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 6
 	},
@@ -82,7 +82,7 @@ var player_upgrade_cards = [
 		"description": "Bullet speed +10%.",
 		"apply": bulletSpeedUp,
 		"cost": 65,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 8
 	},
@@ -92,9 +92,9 @@ var player_upgrade_cards = [
 		"description": "Melee damage +10, ali -5% speed.",
 		"apply": stariNoz,
 		"cost": 95,
-		"acquisition": "chest",
-		"levelable": false,
-		"max_level": 1
+		"acquisition": "both",
+		"levelable": true,
+		"max_level": 5
 	},
 	{
 		"id": "penzionerski_refleksi",
@@ -102,7 +102,7 @@ var player_upgrade_cards = [
 		"description": "Reload speed -10%, health +30.",
 		"apply": penzionerskiRefleksi,
 		"cost": 110,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 5
 	},
@@ -112,7 +112,7 @@ var player_upgrade_cards = [
 		"description": "Bullet speed +20%, knockback -100.",
 		"apply": turskiMetak,
 		"cost": 100,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 5
 	},
@@ -122,9 +122,9 @@ var player_upgrade_cards = [
 		"description": "Melee knockback +500.",
 		"apply": letvaPionirska,
 		"cost": 120,
-		"acquisition": "chest",
-		"levelable": false,
-		"max_level": 1
+		"acquisition": "both",
+		"levelable": true,
+		"max_level": 5
 	},
 	{
 		"id": "sloboda_narodu",
@@ -132,7 +132,7 @@ var player_upgrade_cards = [
 		"description": "Max HP +50.",
 		"apply": slobodaNarodu,
 		"cost": 130,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 5
 	},
@@ -142,7 +142,7 @@ var player_upgrade_cards = [
 		"description": "Ranged damage +15%, reload 15% sporiji.",
 		"apply": sejtanovaMunicija,
 		"cost": 140,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 6
 	}
@@ -156,7 +156,7 @@ var tarik_upgrade_cards = [
 		"description": "Tarik se kreće 20% brže.",
 		"apply": tarikSpeedUp,
 		"cost": 90,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 6
 	},
@@ -166,7 +166,7 @@ var tarik_upgrade_cards = [
 		"description": "Tarik čini 15% više štete.",
 		"apply": tarikDamageUp,
 		"cost": 110,
-		"acquisition": "level_up",
+		"acquisition": "both",
 		"levelable": true,
 		"max_level": 8
 	},
@@ -702,6 +702,7 @@ func _level_up_card(category: String, card_dict: Dictionary) -> void:
 # Get chest choices: unlocked in upgrades menu but not yet granted this run,
 # and allowed to be given by chest (acquisition == "chest" or "both").
 func get_chest_choices(amount: int) -> Array:
+	print("=== GET_CHEST_CHOICES called, amount: ", amount, " ===")
 	# Build category-specific pools (do not slice yet)
 	var player_pool = []
 	var tarik_pool = []
@@ -742,6 +743,8 @@ func get_chest_choices(amount: int) -> Array:
 				c3["category"] = "new_weapons"
 				weapon_pool.append(c3)
 
+	print("Pool sizes - weapons: ", weapon_pool.size(), ", tarik: ", tarik_pool.size(), ", player: ", player_pool.size())
+	
 	# Also include any dynamic equips that might be available (for chest these are in tarik/player lists)
 	# Now pick in order: weapon -> tarik -> player, filling remaining slots from any pool if needed
 	var chosen = []
@@ -752,18 +755,23 @@ func get_chest_choices(amount: int) -> Array:
 
 	# weapon slot (prefer new_weapons)
 	var w = _pick_from_pool(weapon_pool, used_ids)
-	if w.size() > 0:
+	print("Picked weapon card: ", w.get("name", "NONE"))
+	if not w.is_empty():
 		chosen.append(w)
 
 	# tarik slot
 	var t = _pick_from_pool(tarik_pool, used_ids)
-	if t.size() > 0:
+	print("Picked tarik card: ", t.get("name", "NONE"))
+	if not t.is_empty():
 		chosen.append(t)
 
 	# player slot
 	var p = _pick_from_pool(player_pool, used_ids)
-	if p.size() > 0:
+	print("Picked player card: ", p.get("name", "NONE"))
+	if not p.is_empty():
 		chosen.append(p)
+	
+	print("Chosen after category picks: ", chosen.size(), " cards")
 
 	# If we still need more cards, create a combined pool and fill
 	if chosen.size() < amount:
@@ -782,11 +790,17 @@ func get_chest_choices(amount: int) -> Array:
 			for i in range(min(need, remaining.size())):
 				used_ids[remaining[i].id] = true
 				chosen.append(remaining[i])
-
+	
+	print("Final chosen cards: ", chosen.size())
+	for card in chosen:
+		print("  - ", card.get("name", "Unknown"), " (", card.get("category", "?"), ")")
+	print("=== END GET_CHEST_CHOICES ===")
+	
 	return chosen
 
 # Get level-up choices: cards that are present in the run and are levelable and not at max level
 func get_level_up_choices(amount: int) -> Array:
+	print("=== GET_LEVEL_UP_CHOICES called, amount: ", amount, " ===")
 	# Build pools for level-upable cards
 	var player_pool = []
 	var tarik_pool = []
@@ -822,20 +836,27 @@ func get_level_up_choices(amount: int) -> Array:
 		tw["level"] = _get_card_level("tarik_weapon", "upgrade_tarik_weapon")
 		weapon_pool.append(tw)
 
+	print("Pool sizes - weapons: ", weapon_pool.size(), ", tarik: ", tarik_pool.size(), ", player: ", player_pool.size())
+
 	# Now pick in order: weapon -> tarik -> player
 	var chosen = []
 	var used_ids = {}
 
 	# Now pick in order: weapon -> tarik -> player
 	var w = _pick_from_pool(weapon_pool, used_ids)
-	if w.size() > 0:
+	print("Picked weapon card: ", w.get("name", "NONE"))
+	if not w.is_empty():
 		chosen.append(w)
 	var t = _pick_from_pool(tarik_pool, used_ids)
-	if t.size() > 0:
+	print("Picked tarik card: ", t.get("name", "NONE"))
+	if not t.is_empty():
 		chosen.append(t)
 	var p = _pick_from_pool(player_pool, used_ids)
-	if p.size() > 0:
+	print("Picked player card: ", p.get("name", "NONE"))
+	if not p.is_empty():
 		chosen.append(p)
+	
+	print("Chosen after category picks: ", chosen.size(), " cards")
 
 	# Fill remaining from combined pool
 	if chosen.size() < amount:
@@ -853,6 +874,11 @@ func get_level_up_choices(amount: int) -> Array:
 			for i in range(min(need, remaining.size())):
 				used_ids[remaining[i].id] = true
 				chosen.append(remaining[i])
+	
+	print("Final chosen cards: ", chosen.size())
+	for card in chosen:
+		print("  - ", card.get("name", "Unknown"), " (", card.get("category", "?"), ")")
+	print("=== END GET_LEVEL_UP_CHOICES ===")
 
 	return chosen
 

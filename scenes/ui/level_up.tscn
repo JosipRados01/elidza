@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://dih7fnkjxb1fk"]
+[gd_scene load_steps=3 format=3 uid="uid://dih7fnkjxb1fk"]
 
 [ext_resource type="Script" uid="uid://bmvnu8uja4812" path="res://scripts/ui/level_up_ui.gd" id="1_du2hl"]
+[ext_resource type="Theme" uid="uid://bwxkqxvh3xjpf" path="res://assets/ui/minimalist_theme.tres" id="2_theme"]
 
 [node name="LevelUp" type="Control"]
 process_mode = 3
@@ -10,7 +11,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_du2hl")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.3)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -20,31 +31,54 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardButtons" type="VBoxContainer" parent="CenterContainer"]
+[node name="Panel" type="Panel" parent="CenterContainer"]
+custom_minimum_size = Vector2(900, 600)
 layout_mode = 2
-theme_override_constants/separation = 12
 
-[node name="card1" type="Button" parent="CenterContainer/CardButtons"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="CardButtons" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Card 1 "
+theme_override_constants/separation = 20
 
-[node name="card2" type="Button" parent="CenterContainer/CardButtons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Card 2 "
-
-[node name="card3" type="Button" parent="CenterContainer/CardButtons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Card 3"
-
-[node name="HealSkipButton" type="Button" parent="CenterContainer/CardButtons"]
+[node name="card1" type="Button" parent="CenterContainer/Panel/MarginContainer/CardButtons"]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
+text = "Card 1"
+
+[node name="card2" type="Button" parent="CenterContainer/Panel/MarginContainer/CardButtons"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Card 2"
+
+[node name="card3" type="Button" parent="CenterContainer/Panel/MarginContainer/CardButtons"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Card 3"
+
+[node name="Separator" type="HSeparator" parent="CenterContainer/Panel/MarginContainer/CardButtons"]
+layout_mode = 2
+
+[node name="HealSkipButton" type="Button" parent="CenterContainer/Panel/MarginContainer/CardButtons"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Heal & Skip"
 
-[connection signal="pressed" from="CenterContainer/CardButtons/card1" to="." method="_on_Card1_pressed"]
-[connection signal="pressed" from="CenterContainer/CardButtons/card2" to="." method="_on_Card2_pressed"]
-[connection signal="pressed" from="CenterContainer/CardButtons/card3" to="." method="_on_Card3_pressed"]
-[connection signal="pressed" from="CenterContainer/CardButtons/HealSkipButton" to="." method="_on_HealSkip_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/MarginContainer/CardButtons/card1" to="." method="_on_Card1_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/MarginContainer/CardButtons/card2" to="." method="_on_Card2_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/MarginContainer/CardButtons/card3" to="." method="_on_Card3_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/MarginContainer/CardButtons/HealSkipButton" to="." method="_on_HealSkip_pressed"]

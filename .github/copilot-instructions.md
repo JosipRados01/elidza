@@ -38,6 +38,8 @@ assets/ui/            # UI theme resources
 #### Weapon System Architecture
 - **BaseWeapon**: Abstract base class with common functionality (cooldown, damage, effects)
   - **Weapon Leveling**: Built-in `weapon_level`, `damage_per_level`, and `levelUp()` system
+  - **Level Persistence**: GameData stores current weapon level only; all swaps get ±1 variance
+  - **Swap Variance**: Every weapon swap applies random -1/0/+1 to previous weapon's level (via `calculate_swap_weapon_level()`)
   - **Effective Damage**: `get_effective_damage()` combines base damage, level scaling, and player stats
   - **Virtual Methods**: Override `on_level_up()` for weapon-specific upgrade effects
 - **RangedWeapon**: Extends BaseWeapon, handles bullets, burst fire, spread patterns
@@ -151,13 +153,25 @@ func on_level_up():
 - **UpgradesMenu** (`scenes/ui/UpgradesMenu.tscn`): Pre-run card purchasing interface with three categories
 - **Card Categories**: Player upgrades, Tarik upgrades, and new weapons
 - **Dual Acquisition System**: 
-  - **Level-Up Cards**: Ability upgrades for owned cards (increment levels), accessed via XP progression
-  - **Chest Cards**: New abilities and weapon swaps, accessed via periodic chest spawns on map
+  - **Chest Cards** (`acquisition: "chest"` or `"both"`): New abilities, weapon swaps, and stat upgrades offered from map chests
+    - Player stat upgrades appear once per run in chests until picked
+    - After picking from chest, stat upgrades move to level-up pool for upgrading
+    - Weapon swaps remain repeatable (can change weapons multiple times)
+    - Tarik weapon equips are repeatable (can re-equip different weapons)
+  - **Level-Up Cards** (`acquisition: "level_up"` or `"both"`): Ability upgrades for owned cards via XP progression
+    - Only shows cards already owned in current run that are levelable
+    - Includes player/Tarik stat upgrades picked from chests
+    - Includes dynamic weapon upgrade cards for equipped weapons
+- **Card Acquisition Modes**:
+  - `"chest"`: Only appears in chests (e.g., Tarik weapon equips)
+  - `"level_up"`: Only appears in level-ups (currently unused pattern)
+  - `"both"`: Appears in chests until picked, then appears in level-ups for upgrading (all stat upgrades use this)
 - **Dynamic Card Generation**: CardPool creates context-aware upgrade cards:
   - "Upgrade Current Weapon" cards for both player and Tarik when weapons are upgradeable
   - Weapon swap cards (repeatable) for changing equipped weapons
   - Traditional stat upgrade cards with Bosnian cultural names
-- **Weapon Repeatability**: Weapon swap cards remain available in chest pools after selection, allowing multiple weapon changes
+- **Progression Flow**: Chests for breadth (collect abilities) → Level-ups for depth (upgrade abilities)
+- **Category Balance**: Card selection prioritizes one from each category when possible (weapon → Tarik → player)
 - **Currency**: Bosnian Marks (KM) earned from enemy kills, spent on unlocking cards
 - **Persistent Progression**: Unlocked cards become available in future runs via LevelUpManager
 - **GameData Integration**: `unlock_card()`, `is_card_unlocked()`, and `unlocked_cards` tracking
@@ -203,9 +217,18 @@ func on_level_up():
 
 #### CardPool Architecture Updates
 - **Acquisition Metadata**: Each card has "acquisition" field ("level_up", "chest", "both") determining where it appears
-- **Repeatability Logic**: Weapon swap cards and Tarik equips ignore run ownership checks for chest selection
+  - `"chest"`: Only in chests (Tarik weapon equips, player weapon swaps)
+  - `"both"`: In chests until picked, then in level-ups for upgrading (all stat upgrades)
+  - `"level_up"`: Only in level-ups (currently unused pattern)
+- **Card Selection Logic**: Uses `.is_empty()` checks instead of `.size() > 0` for proper dictionary validation
+- **Category Prioritization**: Guarantees one card from each type when possible (weapon → Tarik → player)
+- **Repeatability Logic**: 
+  - Weapon swap cards remain in chest pool after selection (repeatable)
+  - Tarik weapon equips remain in chest pool after selection (repeatable)
+  - Player/Tarik stat upgrades appear once in chests, then move to level-up pool
 - **Run-Scoped APIs**: Integration with GameData run tracking (`grant_run_card()`, `has_run_card()`, etc.)
 - **Explicit Mode Handling**: `get_event_cards(amount, mode)` requires explicit "chest" or "level_up" parameter
+- **All Stat Cards Levelable**: Player and Tarik stat upgrades all have `levelable: true` with max_level 5-10
 
 ### Local Cultural Context
 Game features Bosnian cultural references in card names and descriptions (e.g., "Ćevap S Vezom", "Baščaršijska Oštrica"). When adding content, maintain this local flavor and humor style.

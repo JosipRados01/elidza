@@ -110,13 +110,35 @@ func swap_weapons():
 	using_ranged_weapon = !using_ranged_weapon
 
 func weapon_change(weapon_name: String, is_ranged: bool):
+	# Get the current weapon level before swapping
+	var current_weapon = get_current_weapon()
+	var current_weapon_name = ""
+	if current_weapon and current_weapon.has_method("get_weapon_level"):
+		current_weapon_name = current_weapon.weapon_name
+	
+	# Update stats with new weapon name
 	if is_ranged:
 		GameData.player_stats.current_ranged_weapon = weapon_name
 	else:
 		GameData.player_stats.current_melee_weapon = weapon_name
 
+	# Calculate target level for the new weapon
+	var target_level = 1
+	if current_weapon_name != "" and GameData.has_method("calculate_swap_weapon_level"):
+		target_level = GameData.calculate_swap_weapon_level(current_weapon_name)
+	elif GameData.has_method("get_weapon_level"):
+		# Fallback: just load the saved level for this weapon
+		target_level = GameData.get_weapon_level(weapon_name)
+	
+	print("[Player] Swapping from ", current_weapon_name, " to ", weapon_name, " at level ", target_level)
+
 	swap_weapons()  # unequip
 	swap_weapons()  # equip new one
+	
+	# Apply the target level to the newly equipped weapon
+	var new_weapon = get_current_weapon()
+	if new_weapon and new_weapon.has_method("set_to_level"):
+		new_weapon.set_to_level(target_level)
 
 # Get current equipped weapon instance
 func get_current_weapon():

@@ -37,6 +37,23 @@ func _ready():
 	equip_weapon("pixel_ak")
 
 func equip_weapon(weapon_name: String):
+	# Get the current weapon level before swapping
+	var current_weapon_name = ""
+	var current_level = 1
+	if current_weapon and current_weapon.has_method("get_weapon_level"):
+		current_weapon_name = current_weapon.weapon_name
+		current_level = current_weapon.get_weapon_level()
+	
+	# Calculate target level for the new weapon
+	var target_level = 1
+	if current_weapon_name != "" and GameData.has_method("calculate_swap_weapon_level"):
+		target_level = GameData.calculate_swap_weapon_level(current_weapon_name)
+	elif GameData.has_method("get_weapon_level"):
+		# Fallback: just load the saved level for this weapon
+		target_level = GameData.get_weapon_level(weapon_name)
+	
+	print("[Tarik] Swapping from ", current_weapon_name, " to ", weapon_name, " at level ", target_level)
+	
 	# Remove old weapon if exists
 	if current_weapon:
 		current_weapon.queue_free()
@@ -89,7 +106,11 @@ func equip_weapon(weapon_name: String):
 	if "is_player_controlled" in current_weapon:
 		current_weapon.is_player_controlled = false
 	
-	print("Tarik equipped with: ", weapon_name)
+	# Apply the target level to the newly equipped weapon
+	if current_weapon.has_method("set_to_level"):
+		current_weapon.set_to_level(target_level)
+	
+	print("Tarik equipped with: ", weapon_name, " at level ", target_level)
 
 func play_anim(anim_name: String):
 	if current_anim == anim_name:
