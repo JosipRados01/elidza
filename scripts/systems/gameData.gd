@@ -216,13 +216,12 @@ func has_unowned_unlocked_cards() -> bool:
 	# Return true if there exists at least one unlocked card (in any category)
 	# that is not yet owned in this run (run_data.owned_cards).
 	var unlocked_keys = []
-	# Build list of category:id pairs for unlocked cards
+	# Build list of category:id pairs for unlocked ability cards only
+	# We treat "ability" cards as player_upgrades and tarik_upgrades.
 	for id in unlocked_cards.player_upgrades:
 		unlocked_keys.append({"category":"player_upgrades","id":id})
 	for id in unlocked_cards.tarik_upgrades:
 		unlocked_keys.append({"category":"tarik_upgrades","id":id})
-	for id in unlocked_cards.new_weapons:
-		unlocked_keys.append({"category":"new_weapons","id":id})
 
 	if not ("run_data" in self) or not ("owned_cards" in run_data):
 		# If run_data not initialized, treat as having unowned unlocked cards

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dih7fnkjxb1fk"]
 
-[ext_resource type="Script" uid="uid://0c02a471ed57a916" path="res://scripts/ui/level_up_ui.gd" id="1_du2hl"]
+[ext_resource type="Script" uid="uid://bmvnu8uja4812" path="res://scripts/ui/level_up_ui.gd" id="1_du2hl"]
 
 [node name="LevelUp" type="Control"]
 process_mode = 3
@@ -20,9 +20,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardButtons" type="HBoxContainer" parent="CenterContainer"]
+[node name="CardButtons" type="VBoxContainer" parent="CenterContainer"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="card1" type="Button" parent="CenterContainer/CardButtons"]
 layout_mode = 2
@@ -39,6 +39,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Card 3"
 
+[node name="HealSkipButton" type="Button" parent="CenterContainer/CardButtons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Heal & Skip"
+
 [connection signal="pressed" from="CenterContainer/CardButtons/card1" to="." method="_on_Card1_pressed"]
 [connection signal="pressed" from="CenterContainer/CardButtons/card2" to="." method="_on_Card2_pressed"]
 [connection signal="pressed" from="CenterContainer/CardButtons/card3" to="." method="_on_Card3_pressed"]
+[connection signal="pressed" from="CenterContainer/CardButtons/HealSkipButton" to="." method="_on_HealSkip_pressed"]

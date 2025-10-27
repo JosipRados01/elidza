@@ -6,10 +6,11 @@ Elidza is a top-down survival action game built in Godot 4.4 featuring a player 
 ## Architecture Patterns
 
 ### Core Systems Architecture
-- **GameData** (`scripts/systems/gameData.gd`): Global autoload singleton managing player stats, upgrades, currency, run data, and card unlock tracking
-- **LevelUpManager** (`scripts/systems/levelUpManager.gd`): Handles level-up UI and card selection system
-- **CardPool** (`scripts/systems/cardPool.gd`): Manages upgrade cards with descriptive Bosnian names and effect functions
+- **GameData** (`scripts/systems/gameData.gd`): Global autoload singleton managing player stats, upgrades, currency, run data, and card unlock tracking. Includes run-scoped APIs (`grant_run_card()`, `has_run_card()`, `increment_card_level()`) and `has_unowned_unlocked_cards()` for chest spawn logic
+- **LevelUpManager** (`scripts/systems/levelUpManager.gd`): Handles level-up UI and card selection system. `trigger_level_up(mode)` accepts explicit "level_up" or "chest" mode parameters
+- **CardPool** (`scripts/systems/cardPool.gd`): Manages upgrade cards with acquisition metadata ("level_up", "chest", "both") and separate selection pools. Weapon swap cards are repeatable; ability cards are one-time per run
 - **Card Unlock System**: Persistent progression where players purchase cards with earned currency to unlock them for future runs
+- **Chest System**: Automatic spawning system with increasing intervals that stops when no unlocked ability cards remain unowned
 
 ### Scene/Script Organization
 ```
@@ -149,10 +150,14 @@ func on_level_up():
 #### Card Unlock & Upgrade System
 - **UpgradesMenu** (`scenes/ui/UpgradesMenu.tscn`): Pre-run card purchasing interface with three categories
 - **Card Categories**: Player upgrades, Tarik upgrades, and new weapons
+- **Dual Acquisition System**: 
+  - **Level-Up Cards**: Ability upgrades for owned cards (increment levels), accessed via XP progression
+  - **Chest Cards**: New abilities and weapon swaps, accessed via periodic chest spawns on map
 - **Dynamic Card Generation**: CardPool creates context-aware upgrade cards:
   - "Upgrade Current Weapon" cards for both player and Tarik when weapons are upgradeable
-  - Weapon swap cards for Tarik based on unlocked weapons
+  - Weapon swap cards (repeatable) for changing equipped weapons
   - Traditional stat upgrade cards with Bosnian cultural names
+- **Weapon Repeatability**: Weapon swap cards remain available in chest pools after selection, allowing multiple weapon changes
 - **Currency**: Bosnian Marks (KM) earned from enemy kills, spent on unlocking cards
 - **Persistent Progression**: Unlocked cards become available in future runs via LevelUpManager
 - **GameData Integration**: `unlock_card()`, `is_card_unlocked()`, and `unlocked_cards` tracking
@@ -181,6 +186,26 @@ func on_level_up():
 - Autoload singletons (`GameData`, `LevelUpManager`) for cross-scene persistence  
 - `queue_free()` enemies after death, but duplicate audio nodes to persist sounds
 - Prefer `get_tree().current_scene.add_child()` for runtime spawning
+
+#### Chest Spawning & Level-Up Flow
+- **Automatic Chest Spawning**: Game spawns chests periodically with increasing intervals (20s initial, +15s increment, 120s max)
+- **Smart Spawn Logic**: Chests stop spawning when no unlocked ability cards remain unowned in current run (weapon swaps excluded from this check)
+- **Chest Behavior**: 
+  - Opens on player contact, shows particle burst effect
+  - Waits 0.5s then displays level-up UI in "chest" mode
+  - Offers 3 unlocked-but-unowned cards in preferred order: weapon → Tarik → player
+  - Closes and fades after selection or UI dismissal
+- **Level-Up UI** (`scenes/ui/level_up.tscn`): 
+  - Vertical button layout for card choices
+  - Persistent "Heal & Skip" button that restores 50 HP and acts as fallback option
+  - Dual-mode operation: "level_up" for owned card upgrades, "chest" for new card grants
+- **Mode Separation**: `LevelUpManager.trigger_level_up(mode)` ensures level-ups only show owned levelable cards, chests only show unowned unlocked cards
+
+#### CardPool Architecture Updates
+- **Acquisition Metadata**: Each card has "acquisition" field ("level_up", "chest", "both") determining where it appears
+- **Repeatability Logic**: Weapon swap cards and Tarik equips ignore run ownership checks for chest selection
+- **Run-Scoped APIs**: Integration with GameData run tracking (`grant_run_card()`, `has_run_card()`, etc.)
+- **Explicit Mode Handling**: `get_event_cards(amount, mode)` requires explicit "chest" or "level_up" parameter
 
 ### Local Cultural Context
 Game features Bosnian cultural references in card names and descriptions (e.g., "Ćevap S Vezom", "Baščaršijska Oštrica"). When adding content, maintain this local flavor and humor style.

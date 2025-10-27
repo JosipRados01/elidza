@@ -718,7 +718,17 @@ func get_chest_choices(amount: int) -> Array:
 	for card in tarik_upgrade_cards:
 		var acquisition = card.get("acquisition","chest")
 		if acquisition == "chest" or acquisition == "both":
-			if _is_card_unlocked_persistent("tarik_upgrades", card.id) and not _is_card_in_run("tarik_upgrades", card.id):
+			# Tarik weapon equips (chest, non-levelable) should be repeatable so the player can swap Tarik multiple times.
+			var should_include_tarik = false
+			if _is_card_unlocked_persistent("tarik_upgrades", card.id):
+				# If this is a chest-only, non-levelable equip (weapon), allow even if already in run
+				if acquisition == "chest" and not card.get("levelable", false):
+					should_include_tarik = true
+				else:
+					# Otherwise only include if not already in run
+					if not _is_card_in_run("tarik_upgrades", card.id):
+						should_include_tarik = true
+			if should_include_tarik:
 				var c2 = card.duplicate()
 				c2["category"] = "tarik_upgrades"
 				tarik_pool.append(c2)
@@ -726,7 +736,8 @@ func get_chest_choices(amount: int) -> Array:
 	for card in weapon_cards:
 		var acquisition = card.get("acquisition","chest")
 		if acquisition == "chest" or acquisition == "both":
-			if _is_card_unlocked_persistent("new_weapons", card.id) and not _is_card_in_run("new_weapons", card.id):
+			# Weapon swap cards should remain available even after being chosen once so the player can swap multiple times.
+			if _is_card_unlocked_persistent("new_weapons", card.id):
 				var c3 = card.duplicate()
 				c3["category"] = "new_weapons"
 				weapon_pool.append(c3)
