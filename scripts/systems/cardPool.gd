@@ -494,19 +494,24 @@ func _pick_from_pool(pool: Array, used_ids: Dictionary) -> Dictionary:
 
 # === Dynamic weapon upgrade cards (level_up) ===
 func create_weapon_upgrade_card() -> Dictionary:
+	print("[CardPool:create_weapon_upgrade_card] Called")
 	if not GameData.player:
+		print("[CardPool:create_weapon_upgrade_card] No player found, returning empty")
 		return {}
 	
 	var weapon_info = GameData.player.get_current_weapon_info()
 	var current_weapon = GameData.player.get_current_weapon()
 	
 	if not current_weapon or not current_weapon.has_method("levelUp"):
+		print("[CardPool:create_weapon_upgrade_card] No weapon or weapon doesn't support levelUp, returning empty")
 		return {}  # Current weapon doesn't support upgrading
 	
 	var current_level = current_weapon.get_weapon_level()
+	print("[CardPool:create_weapon_upgrade_card] Current weapon: ", current_weapon.weapon_name, " at level ", current_level)
 	
 	# Maximum level is 10
 	if current_level >= 10:
+		print("[CardPool:create_weapon_upgrade_card] Weapon at max level, returning empty")
 		return {}  # Weapon is already at max level
 	
 	var next_level = current_level + 1
@@ -514,7 +519,7 @@ func create_weapon_upgrade_card() -> Dictionary:
 	
 	var cost = 60 + (current_level * 25)  # Better cost scaling for 10 levels
 	
-	return {
+	var card = {
 		"id": "upgrade_current_weapon",
 		"name": "Nadogradi " + weapon_info.display_name,
 		"description": "Nadogradi " + weapon_info.display_name + " na nivo " + str(next_level) + "/10 (šteta: " + str(int(next_damage)) + ")",
@@ -524,17 +529,30 @@ func create_weapon_upgrade_card() -> Dictionary:
 		"levelable": true,
 		"max_level": 10
 	}
+	print("[CardPool:create_weapon_upgrade_card] Created card: ", card["name"])
+	print("[CardPool:create_weapon_upgrade_card] Description: ", card["description"])
+	return card
 
 # Function to upgrade the current weapon
 func upgrade_current_weapon():
+	print("[CardPool:upgrade_current_weapon] Called")
 	if not GameData.player:
+		print("[CardPool:upgrade_current_weapon] ERROR: No player found in GameData!")
 		return
 	
 	var current_weapon = GameData.player.get_current_weapon()
+	print("[CardPool:upgrade_current_weapon] Current weapon: ", current_weapon.weapon_name if current_weapon else "NULL")
+	
 	if current_weapon and current_weapon.has_method("levelUp"):
+		print("[CardPool:upgrade_current_weapon] Calling levelUp() on ", current_weapon.weapon_name)
 		current_weapon.levelUp()
+		print("[CardPool:upgrade_current_weapon] Successfully upgraded weapon")
 	else:
-		print("ERROR: Current weapon cannot be upgraded!")
+		print("[CardPool:upgrade_current_weapon] ERROR: Current weapon cannot be upgraded!")
+		if current_weapon:
+			print("[CardPool:upgrade_current_weapon] Weapon exists but doesn't have levelUp method")
+		else:
+			print("[CardPool:upgrade_current_weapon] No current weapon found")
 
 # Create dynamic Tarik weapon upgrade card based on his current weapon
 func create_tarik_weapon_upgrade_card() -> Dictionary:
@@ -571,17 +589,27 @@ func create_tarik_weapon_upgrade_card() -> Dictionary:
 
 # Function to upgrade Tarik's current weapon
 func upgrade_tarik_weapon():
+	print("[CardPool:upgrade_tarik_weapon] Called")
 	var tarik = get_tarik_reference()
 	if not tarik or not tarik.current_weapon:
-		print("ERROR: Could not find Tarik or his weapon!")
+		print("[CardPool:upgrade_tarik_weapon] ERROR: Could not find Tarik or his weapon!")
+		if not tarik:
+			print("[CardPool:upgrade_tarik_weapon] Tarik reference is NULL")
+		else:
+			print("[CardPool:upgrade_tarik_weapon] Tarik exists but has no current_weapon")
 		return
 	
 	var current_weapon = tarik.current_weapon
+	print("[CardPool:upgrade_tarik_weapon] Tarik's weapon: ", current_weapon.weapon_name)
+	
 	if current_weapon and current_weapon.has_method("levelUp"):
+		print("[CardPool:upgrade_tarik_weapon] Calling levelUp() on Tarik's ", current_weapon.weapon_name)
 		current_weapon.levelUp()
-		print("Tarik's weapon upgraded successfully!")
+		print("[CardPool:upgrade_tarik_weapon] Tarik's weapon upgraded successfully!")
 	else:
-		print("ERROR: Tarik's current weapon cannot be upgraded!")
+		print("[CardPool:upgrade_tarik_weapon] ERROR: Tarik's current weapon cannot be upgraded!")
+		if current_weapon:
+			print("[CardPool:upgrade_tarik_weapon] Weapon exists but doesn't have levelUp method")
 
 # === TARIK WEAPON FUNCTIONS ===
 func tarikEquipPixelPistol():
@@ -685,12 +713,34 @@ func _grant_card_to_run(category: String, card_dict: Dictionary) -> void:
 # Level up a card (called when choosing a level-up card)
 func _level_up_card(category: String, card_dict: Dictionary) -> void:
 	var card_id = card_dict.id
+	print("[CardPool:_level_up_card] Leveling up card: ", card_id, " in category: ", category)
+	
+	# Check if this is a weapon upgrade card
+	if card_id == "upgrade_current_weapon" or card_id == "upgrade_tarik_weapon":
+		print("[CardPool:_level_up_card] This is a weapon upgrade card, calling apply function directly")
+		# For weapon upgrades, call the apply function directly
+		if card_dict.has("apply") and card_dict["apply"] is Callable:
+			card_dict["apply"].call()
+			print("[CardPool:_level_up_card] Apply function called for weapon upgrade")
+		else:
+			print("[CardPool:_level_up_card] ERROR: No apply function found for weapon upgrade!")
+		return
+	
+	# For other cards, use GameData API to increment level
 	# Prefer GameData API
 	if GameData.has_method("increment_card_level"):
+		print("[CardPool:_level_up_card] Incrementing card level via GameData.increment_card_level")
 		GameData.increment_card_level(category, card_id)
+		print("[CardPool:_level_up_card] Card level incremented")
+		
+		# After incrementing level, also apply the effect
+		if card_dict.has("apply") and card_dict["apply"] is Callable:
+			print("[CardPool:_level_up_card] Applying card effect for ", card_id)
+			card_dict["apply"].call()
 		return
 	# If GameData doesn't provide increment_card_level we store the level locally
 	# Fallback: store level in GameData.card_levels
+	print("[CardPool:_level_up_card] Using fallback level storage")
 	if not ("card_levels" in GameData):
 		GameData.card_levels = {}
 	var key = category + ":" + card_id
@@ -698,6 +748,12 @@ func _level_up_card(category: String, card_dict: Dictionary) -> void:
 	if GameData.card_levels.has(key):
 		current = int(GameData.card_levels[key])
 	GameData.card_levels[key] = current + 1
+	print("[CardPool:_level_up_card] Card ", key, " level set to ", current + 1, " (fallback)")
+	
+	# Apply the effect after incrementing
+	if card_dict.has("apply") and card_dict["apply"] is Callable:
+		print("[CardPool:_level_up_card] Applying card effect (fallback path)")
+		card_dict["apply"].call()
 
 # Get chest choices: unlocked in upgrades menu but not yet granted this run,
 # and allowed to be given by chest (acquisition == "chest" or "both").
@@ -906,11 +962,16 @@ func apply_chest_selection(selection: Dictionary) -> void:
 # Apply selection from a level-up (improve an existing ability)
 # selection is the dictionary returned by get_level_up_choices entries: {"card": card, "category": cat}
 func apply_levelup_selection(selection: Dictionary) -> void:
+	print("[CardPool:apply_levelup_selection] Called with selection")
 	if not selection:
+		print("[CardPool:apply_levelup_selection] ERROR: Empty selection!")
 		return
 	# selection is now a flat card dict with a "category" field
 	var card = selection
 	var category = selection.get("category", "")
+	var card_id = selection.get("id", "")
+	var card_name = selection.get("name", "")
+	print("[CardPool:apply_levelup_selection] Card: ", card_name, " (", card_id, ") in category: ", category)
 	# increment level (use GameData API if exists) or call apply directly
 	_level_up_card(category, card)
 

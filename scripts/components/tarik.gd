@@ -5,8 +5,15 @@ extends CharacterBody2D
 # He cannot be hurt or killed
 
 var move_speed := 200
-var follow_distance := 150.0  # How close Tarik stays to the player
 var max_follow_distance := 300.0  # Max distance before he hurries to catch up
+var shooting_range := 1800.0  # Maximum distance to engage enemies
+var attack_animation_duration := 1.0  # Duration of shooting animation
+
+# Perspective scaling constants
+const PERSPECTIVE_MIN_Y := 92.0
+const PERSPECTIVE_MAX_Y := 1140.0
+const PERSPECTIVE_MIN_SCALE := 1.4
+const PERSPECTIVE_MAX_SCALE := 2.4
 
 # === INTERNAL ===
 var facing_right := false
@@ -39,20 +46,19 @@ func _ready():
 func equip_weapon(weapon_name: String):
 	# Get the current weapon level before swapping
 	var current_weapon_name = ""
-	var current_level = 1
-	if current_weapon and current_weapon.has_method("get_weapon_level"):
-		current_weapon_name = current_weapon.weapon_name
-		current_level = current_weapon.get_weapon_level()
+	var current_weapon_level = 1
 	
-	# Calculate target level for the new weapon
-	var target_level = 1
-	if current_weapon_name != "" and GameData.has_method("calculate_swap_weapon_level"):
-		target_level = GameData.calculate_swap_weapon_level(current_weapon_name)
-	elif GameData.has_method("get_weapon_level"):
-		# Fallback: just load the saved level for this weapon
-		target_level = GameData.get_weapon_level(weapon_name)
+	if current_weapon:
+		if current_weapon.has_method("get_weapon_level"):
+			current_weapon_level = current_weapon.get_weapon_level()
+		if "weapon_name" in current_weapon:
+			current_weapon_name = current_weapon.weapon_name
 	
-	print("[Tarik] Swapping from ", current_weapon_name, " to ", weapon_name, " at level ", target_level)
+	# Calculate target level: always base it on the current weapon's level with ±1 variance
+	var variance = randi() % 3 - 1  # -1, 0, or 1
+	var target_level = clamp(current_weapon_level + variance, 1, 10)
+	
+	print("[Tarik] Swapping from ", current_weapon_name, " (level ", current_weapon_level, ") to ", weapon_name, " at level ", target_level, " (variance: ", variance, ")")
 	
 	# Remove old weapon if exists
 	if current_weapon:
@@ -74,6 +80,10 @@ func equip_weapon(weapon_name: String):
 		old_pistol.queue_free()
 	
 	weapon_slot.add_child(current_weapon)
+	
+	# Set weapon owner to Tarik (for separate level tracking)
+	if "weapon_owner" in current_weapon:
+		current_weapon.weapon_owner = "tarik"
 	
 	# Store the weapon's original intended scale
 	var original_weapon_scale = current_weapon.scale
@@ -130,6 +140,8 @@ func _physics_process(delta):
 			return
 		
 	var to_player = player.global_position - global_position
+	# Offset target position to be slightly behind/above the player
+	to_player.y -= 10
 	var distance_to_player = to_player.length()
 
 	# Look for enemies to shoot at
@@ -140,48 +152,54 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 		move_and_slide()
 		
-		if current_target and current_target.is_inside_tree():
+		# Check if target is still valid
+		if current_target and is_instance_valid(current_target) and current_target.is_inside_tree():
 			face_toward(current_target.global_position)
 			aim_weapon_at_target(current_target)
+		else:
+			# Target died or became invalid, try to find a new target
+			is_attacking = false
+			current_target = null
+			
+			# Look for a new nearby enemy to shoot at
+			if nearest_enemy and current_weapon and current_weapon.can_attack():
+				var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
+				if distance_to_enemy <= shooting_range:
+					shoot_at_enemy(nearest_enemy)
+					return
 		
 		return
 
 	# Combat behavior - shoot at enemies
 	if nearest_enemy and current_weapon and current_weapon.can_attack():
 		var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
-		if distance_to_enemy <= 800.0:  # Shooting range
+		if distance_to_enemy <= shooting_range:
 			shoot_at_enemy(nearest_enemy)
 			return
 
 	# Follow the player
-	velocity = Vector2.ZERO
+	var direction = to_player.normalized()
 	
-	if distance_to_player > follow_distance:
-		var direction = to_player.normalized()
-		
-		# If player is very far, hurry to catch up
-		var speed_multiplier = 1.0
-		if distance_to_player > max_follow_distance:
-			speed_multiplier = 2.0
-		
-		velocity = direction * move_speed * speed_multiplier
-		face_toward(player.global_position)
-		play_anim("walk")
+	# If player is very far, hurry to catch up
+	var speed_multiplier = 1.0
+	if distance_to_player > max_follow_distance:
+		speed_multiplier = 2.0
+	
+	velocity = direction * move_speed * speed_multiplier
+	
+	# Face and aim at enemies while moving, or face player
+	if nearest_enemy:
+		face_toward(nearest_enemy.global_position)
+		aim_weapon_at_target(nearest_enemy)
 	else:
-		# Close enough to player, look for enemies to face and aim at
-		if nearest_enemy:
-			face_toward(nearest_enemy.global_position)
-			aim_weapon_at_target(nearest_enemy)
-
+		face_toward(player.global_position)
+	
+	play_anim("walk")
 	move_and_slide()
 
 	# Perspective scaling
-	var min_y = 92.0
-	var max_y = 1140.0
-	var min_scale = 1.4
-	var max_scale = 2.4
-	var t = clamp((global_position.y - min_y) / (max_y - min_y), 0.0, 1.0)
-	var new_scale = lerp(min_scale, max_scale, t)
+	var t = clamp((global_position.y - PERSPECTIVE_MIN_Y) / (PERSPECTIVE_MAX_Y - PERSPECTIVE_MIN_Y), 0.0, 1.0)
+	var new_scale = lerp(PERSPECTIVE_MIN_SCALE, PERSPECTIVE_MAX_SCALE, t)
 	scale = Vector2(new_scale, new_scale)
 
 func find_nearest_enemy():
@@ -190,7 +208,7 @@ func find_nearest_enemy():
 	var nearest_distance = INF
 	
 	for enemy in enemies:
-		if enemy.is_inside_tree():
+		if is_instance_valid(enemy) and enemy.is_inside_tree():
 			var distance = global_position.distance_to(enemy.global_position)
 			if distance < nearest_distance:
 				nearest_distance = distance
@@ -199,7 +217,14 @@ func find_nearest_enemy():
 	return nearest_enemy
 
 func shoot_at_enemy(enemy):
-	if not current_weapon or not current_weapon.can_attack():
+	if not current_weapon or not current_weapon.has_method("attack"):
+		return
+	
+	if not current_weapon.can_attack():
+		return
+	
+	# Don't start a new attack if already attacking
+	if is_attacking:
 		return
 		
 	is_attacking = true
@@ -211,13 +236,17 @@ func shoot_at_enemy(enemy):
 	# Start the shooting animation (which will call sprite.shoot_at_enemy() to actually fire)
 	play_anim("attack")
 	
-	# Wait for attack animation to finish
-	await get_tree().create_timer(1.0).timeout  # Match animation duration
+	# Wait for BOTH animation AND weapon cooldown to finish
+	# Use the longer of the two durations
+	var weapon_cooldown = current_weapon.get_effective_cooldown() if current_weapon.has_method("get_effective_cooldown") else attack_animation_duration
+	var wait_time = max(attack_animation_duration, weapon_cooldown)
+	
+	await get_tree().create_timer(wait_time).timeout
 	is_attacking = false
 	current_target = null
 
 func aim_weapon_at_target(target):
-	if not target:
+	if not target or not is_instance_valid(target) or not target.is_inside_tree():
 		return
 	
 	# Get arm node to rotate
@@ -225,9 +254,12 @@ func aim_weapon_at_target(target):
 	if not arm:
 		return
 	
+	# Aim offset to shoot at enemy center mass
+	const AIM_OFFSET_Y = 200.0
+	
 	# Use the same logic as the original pucac sprite pointing system
 	var target_pos = target.global_position
-	target_pos.y -= 200  # Aim above the target like the original
+	target_pos.y -= AIM_OFFSET_Y
 	var to_target = target_pos - arm.global_position
 	var angle = to_target.angle()
 	# Apply the same transformation as the original working code

@@ -24,7 +24,11 @@ var card_levels = {}
 
 # Per-weapon levels within current run (key = weapon_name, value = level)
 # These persist across weapon swaps in the same run but reset between runs
-var weapon_levels = {}
+# Store weapon levels for both player and Tarik separately
+var weapon_levels = {
+	"player": {},  # Player's weapon levels
+	"tarik": {}    # Tarik's weapon levels
+}
 
 var run_number = 0
 
@@ -263,30 +267,29 @@ func add_xp(amount: int):
 
 # --- Weapon Level Management ---
 # Get the current level of a specific weapon (defaults to 1 if never leveled)
-func get_weapon_level(weapon_name: String) -> int:
-	if weapon_levels.has(weapon_name):
-		return weapon_levels[weapon_name]
+# owner: "player" or "tarik"
+func get_weapon_level(weapon_name: String, owner: String = "player") -> int:
+	# Ensure owner dictionary exists
+	if not weapon_levels.has(owner):
+		weapon_levels[owner] = {}
+	
+	if weapon_levels[owner].has(weapon_name):
+		return weapon_levels[owner][weapon_name]
 	return 1
 
-# Set the level of a specific weapon (only stores currently equipped weapon)
-func set_weapon_level(weapon_name: String, level: int) -> void:
-	# Clear all weapon levels and only store the current one
-	weapon_levels.clear()
-	weapon_levels[weapon_name] = max(1, level)  # Ensure level is at least 1
+# Set the level of a specific weapon
+# owner: "player" or "tarik"
+func set_weapon_level(weapon_name: String, level: int, owner: String = "player") -> void:
+	# Ensure owner dictionary exists
+	if not weapon_levels.has(owner):
+		weapon_levels[owner] = {}
+	
+	weapon_levels[owner][weapon_name] = max(1, level)  # Ensure level is at least 1
 
 # Increment weapon level and return new level
-func increment_weapon_level(weapon_name: String) -> int:
-	var current_level = get_weapon_level(weapon_name)
+# owner: "player" or "tarik"
+func increment_weapon_level(weapon_name: String, owner: String = "player") -> int:
+	var current_level = get_weapon_level(weapon_name, owner)
 	var new_level = min(current_level + 1, 10)  # Cap at level 10
-	set_weapon_level(weapon_name, new_level)
+	set_weapon_level(weapon_name, new_level, owner)
 	return new_level
-
-# Calculate target level when swapping weapons (same, +1, or -1 from current)
-# Always applies variance, even when swapping to previously used weapons
-func calculate_swap_weapon_level(from_weapon: String) -> int:
-	var from_level = get_weapon_level(from_weapon)
-	
-	# Apply random variance of -1, 0, or +1 to current weapon level
-	var variance = randi() % 3 - 1  # -1, 0, or 1
-	var target_level = clamp(from_level + variance, 1, 10)
-	return target_level

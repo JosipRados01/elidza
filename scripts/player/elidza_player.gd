@@ -113,8 +113,13 @@ func weapon_change(weapon_name: String, is_ranged: bool):
 	# Get the current weapon level before swapping
 	var current_weapon = get_current_weapon()
 	var current_weapon_name = ""
-	if current_weapon and current_weapon.has_method("get_weapon_level"):
-		current_weapon_name = current_weapon.weapon_name
+	var current_weapon_level = 1
+	
+	if current_weapon:
+		if current_weapon.has_method("get_weapon_level"):
+			current_weapon_level = current_weapon.get_weapon_level()
+		if "weapon_name" in current_weapon:
+			current_weapon_name = current_weapon.weapon_name
 	
 	# Update stats with new weapon name
 	if is_ranged:
@@ -122,15 +127,11 @@ func weapon_change(weapon_name: String, is_ranged: bool):
 	else:
 		GameData.player_stats.current_melee_weapon = weapon_name
 
-	# Calculate target level for the new weapon
-	var target_level = 1
-	if current_weapon_name != "" and GameData.has_method("calculate_swap_weapon_level"):
-		target_level = GameData.calculate_swap_weapon_level(current_weapon_name)
-	elif GameData.has_method("get_weapon_level"):
-		# Fallback: just load the saved level for this weapon
-		target_level = GameData.get_weapon_level(weapon_name)
+	# Calculate target level: always base it on the current weapon's level with ±1 variance
+	var variance = randi() % 3 - 1  # -1, 0, or 1
+	var target_level = clamp(current_weapon_level + variance, 1, 10)
 	
-	print("[Player] Swapping from ", current_weapon_name, " to ", weapon_name, " at level ", target_level)
+	print("[Player] Swapping from ", current_weapon_name, " (level ", current_weapon_level, ") to ", weapon_name, " at level ", target_level, " (variance: ", variance, ")")
 
 	swap_weapons()  # unequip
 	swap_weapons()  # equip new one

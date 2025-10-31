@@ -33,6 +33,12 @@ const MAP_X_MAX := 8200
 const MAP_Y_MIN := -100
 const MAP_Y_MAX := 1300
 
+# Chest-specific spawn bounds
+const CHEST_X_MIN := 0
+const CHEST_X_MAX := 7000
+const CHEST_Y_MIN := 0
+const CHEST_Y_MAX := 1000
+
 func _ready():
 	var uiLayer = %upgradeUiLayer
 	LevelUpManager.setup(uiLayer)
@@ -81,8 +87,14 @@ func _start_chest_spawner() -> void:
 	# Runs in background and spawns chests periodically. Interval grows over time.
 	var interval = CHEST_SPAWN_INITIAL
 	while true:
-		# Wait for next spawn interval
-		await get_tree().create_timer(interval).timeout
+		# Wait for next spawn interval (process_always=false makes it pause when game is paused)
+		var timer = get_tree().create_timer(interval, false, false, false)
+		await timer.timeout
+		
+		# Check if we're still in the scene tree (scene might have changed)
+		if not is_inside_tree():
+			print("[ChestSpawner] No longer in tree, stopping spawner")
+			break
 
 		# If player has no unlocked-but-unowned ability cards left, skip spawning
 		var can_spawn = true
@@ -94,14 +106,20 @@ func _start_chest_spawner() -> void:
 		if not can_spawn:
 			# No cards left to give; delay and check again later
 			print("[ChestSpawner] No unowned unlocked cards left; skipping spawn until available")
-			# Wait a bit before rechecking to avoid tight loop
-			await get_tree().create_timer(10.0).timeout
+			# Wait a bit before rechecking to avoid tight loop (pauseable timer)
+			var recheck_timer = get_tree().create_timer(10.0, false, false, false)
+			await recheck_timer.timeout
+			
+			# Check again if we're still in tree
+			if not is_inside_tree():
+				print("[ChestSpawner] No longer in tree after recheck, stopping spawner")
+				break
 			continue
 
 		# Instantiate chest and place at a random map position
 		var chest = CHEST_SCENE.instantiate()
-		var x_pos = randf_range(MAP_X_MIN, MAP_X_MAX)
-		var y_pos = randf_range(MAP_Y_MIN, MAP_Y_MAX)
+		var x_pos = randf_range(CHEST_X_MIN, CHEST_X_MAX)
+		var y_pos = randf_range(CHEST_Y_MIN, CHEST_Y_MAX)
 		chest.global_position = Vector2(x_pos, y_pos)
 		get_tree().current_scene.add_child(chest)
 		print("[ChestSpawner] Spawned chest at ", chest.global_position, " next interval=", interval)

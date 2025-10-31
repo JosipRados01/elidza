@@ -45,6 +45,8 @@ func start_burst():
 	is_bursting = true
 	burst_shots_left = burst_size
 	start_cooldown()
+	# Ensure burst_interval is always positive and reasonable (minimum 0.01 seconds)
+	burst_timer.wait_time = max(burst_interval, 0.01)
 	burst_timer.start()
 	show_muzzle_flash()
 
@@ -85,12 +87,11 @@ func create_bullet(bullet_index: int = 0):
 		bullet.speed *= speed_multiplier
 
 func get_bullet_direction(bullet_index: int = 0) -> Vector2:
-	var base_direction: Vector2
+	if not orientation_point:
+		push_error("RangedWeapon '%s' is missing orientation_point reference!" % weapon_name)
+		return Vector2.RIGHT  # Fallback direction
 	
-	if orientation_point:
-		base_direction = (fire_point.global_position - orientation_point.global_position).normalized()
-	else:
-		base_direction = (get_global_mouse_position() - global_position).normalized()
+	var base_direction = (fire_point.global_position - orientation_point.global_position).normalized()
 	
 	# Apply spread for multiple bullets or burst weapons
 	if spread_angle_degrees > 0.0:

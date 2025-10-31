@@ -30,6 +30,10 @@ func equip_weapon(weapon_scene: PackedScene, is_ranged_weapon: bool):
 
 	var weapon = weapon_scene.instantiate()
 
+	# Set weapon owner to player (for separate level tracking from Tarik)
+	if "weapon_owner" in weapon:
+		weapon.weapon_owner = "player"
+
 	if is_ranged_weapon:
 		weapon.rotation = deg_to_rad(-46)
 

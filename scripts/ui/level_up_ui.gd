@@ -95,7 +95,8 @@ func setup_button_style(button: Button):
 func show_level_up(cards: Array, mode: String = "level_up"):
 	card_choices = cards
 	selection_mode = mode
-	print("[LevelUpUI] show_level_up mode=", mode, " cards_count=", cards.size())
+	print("[LevelUpUI:show_level_up] ===== SHOWING LEVEL UP UI =====")
+	print("[LevelUpUI:show_level_up] Mode: ", mode, ", Cards count: ", cards.size())
 	
 	var button_container = $CenterContainer/Panel/MarginContainer/CardButtons
 	for i in range(3):
@@ -107,18 +108,32 @@ func show_level_up(cards: Array, mode: String = "level_up"):
 			# Use RichTextLabel-style formatting for better visual hierarchy
 			var card_name = card.get("name", "Unknown Card")
 			var card_desc = card.get("description", "")
+			var card_id = card.get("id", "")
 			var level_info = ""
 			
-			# Show level info for levelable cards in level-up mode
-			if mode == "level_up" and card.get("levelable", false):
-				var current_level = card.get("level", 0)
-				var max_level = card.get("max_level", 1)
-				level_info = " [Level " + str(current_level + 1) + "/" + str(max_level) + "]"
+			print("[LevelUpUI:show_level_up] Card ", i, ": ", card_name, " (", card_id, ")")
+			print("[LevelUpUI:show_level_up]   Description: ", card_desc)
+			print("[LevelUpUI:show_level_up]   Levelable: ", card.get("levelable", false))
+			print("[LevelUpUI:show_level_up]   Level field: ", card.get("level", "N/A"))
+			print("[LevelUpUI:show_level_up]   Max level: ", card.get("max_level", "N/A"))
 			
-			button.text = card_name + level_info + "\n" + card_desc
+			# Show level info for levelable cards in level-up mode
+			# BUT: Skip for weapon upgrades since they already have level info in description
+			if mode == "level_up" and card.get("levelable", false):
+				# Check if this is a weapon upgrade card (they handle their own level display)
+				if card_id != "upgrade_current_weapon" and card_id != "upgrade_tarik_weapon":
+					var current_level = card.get("level", 0)
+					var max_level = card.get("max_level", 1)
+					level_info = " [Level " + str(current_level + 1) + "/" + str(max_level) + "]"
+					print("[LevelUpUI:show_level_up]   Adding level info: ", level_info)
+			
+			var display_text = card_name + level_info + "\n" + card_desc
+			button.text = display_text
+			print("[LevelUpUI:show_level_up]   Button text: ", display_text)
 			button.show()
 		else:
 			button.hide()
+	print("[LevelUpUI:show_level_up] ===== UI UPDATE COMPLETE =====")
 	show()
 	get_tree().paused = true
 
@@ -133,18 +148,35 @@ func _on_Card3_pressed():
 
 func select_card(index: int):
 	if index >= card_choices.size():
+		print("[LevelUpUI:select_card] ERROR: Invalid index ", index, " (only ", card_choices.size(), " cards available)")
 		return
 	var selection = card_choices[index]
-	print("[LevelUpUI] select_card index=", index, " id=", selection.get("id", "<no-id>"), " mode=", selection_mode)
+	var card_id = selection.get("id", "<no-id>")
+	var card_name = selection.get("name", "<no-name>")
+	var category = selection.get("category", "<no-category>")
+	print("[LevelUpUI:select_card] ===== CARD SELECTED =====")
+	print("[LevelUpUI:select_card] Index: ", index)
+	print("[LevelUpUI:select_card] Card: ", card_name, " (", card_id, ")")
+	print("[LevelUpUI:select_card] Category: ", category)
+	print("[LevelUpUI:select_card] Mode: ", selection_mode)
+	
 	# Use CardPool to apply the selection so run bookkeeping is done
 	if selection_mode == "chest" and card_pool != null and card_pool.has_method("apply_chest_selection"):
+		print("[LevelUpUI:select_card] Calling CardPool.apply_chest_selection")
 		card_pool.apply_chest_selection(selection)
 	elif selection_mode == "level_up" and card_pool != null and card_pool.has_method("apply_levelup_selection"):
+		print("[LevelUpUI:select_card] Calling CardPool.apply_levelup_selection")
 		card_pool.apply_levelup_selection(selection)
 	else:
 		# Fallback: call the card's apply directly if present
+		print("[LevelUpUI:select_card] Using fallback: calling apply function directly")
 		if selection.has("apply") and selection["apply"] is Callable:
+			print("[LevelUpUI:select_card] Calling card's apply function")
 			selection["apply"].call()
+		else:
+			print("[LevelUpUI:select_card] ERROR: No apply function found!")
+	
+	print("[LevelUpUI:select_card] ===== SELECTION COMPLETE =====")
 	# emit a debug signal so external objects (chest) can react reliably
 	emit_signal("selection_done", index, selection.get("id", ""))
 

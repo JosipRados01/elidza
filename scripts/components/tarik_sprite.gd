@@ -12,8 +12,16 @@ func play_attack_animation():
 func shoot_at_enemy():
 	# Get the parent Tarik and have him fire his weapon
 	var tarik = get_parent()
-	if tarik and tarik.current_weapon and tarik.current_target:
-		tarik.current_weapon.attack()
+	if not tarik:
+		return
+	
+	if not tarik.current_weapon or not tarik.current_weapon.has_method("attack"):
+		return
+	
+	if not tarik.current_target or not is_instance_valid(tarik.current_target):
+		return
+	
+	tarik.current_weapon.attack()
 
 func shoot():
 	# Legacy function for compatibility

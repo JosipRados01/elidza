@@ -38,8 +38,8 @@ assets/ui/            # UI theme resources
 #### Weapon System Architecture
 - **BaseWeapon**: Abstract base class with common functionality (cooldown, damage, effects)
   - **Weapon Leveling**: Built-in `weapon_level`, `damage_per_level`, and `levelUp()` system
-  - **Level Persistence**: GameData stores current weapon level only; all swaps get ±1 variance
-  - **Swap Variance**: Every weapon swap applies random -1/0/+1 to previous weapon's level (via `calculate_swap_weapon_level()`)
+  - **Level Persistence**: GameData stores weapon levels separately for player and Tarik via `weapon_owner` property
+  - **Swap Variance**: Every weapon swap takes current weapon's level and applies random -1/0/+1 variance for the new weapon
   - **Effective Damage**: `get_effective_damage()` combines base damage, level scaling, and player stats
   - **Virtual Methods**: Override `on_level_up()` for weapon-specific upgrade effects
 - **RangedWeapon**: Extends BaseWeapon, handles bullets, burst fire, spread patterns

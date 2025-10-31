@@ -9,6 +9,7 @@ extends Node2D
 # Weapon level system
 var weapon_level: int = 1
 var damage_per_level: float = 5.0  # Default damage increase per level
+var weapon_owner: String = "player"  # "player" or "tarik"
 
 # Reference points for positioning and effects
 @export var fire_point: Node2D
@@ -26,8 +27,11 @@ func _ready():
 # Load saved weapon level from GameData
 func load_weapon_level():
 	if GameData and GameData.has_method("get_weapon_level"):
-		weapon_level = GameData.get_weapon_level(weapon_name)
-		print("[BaseWeapon] Loaded ", weapon_name, " at level ", weapon_level)
+		var saved_level = GameData.get_weapon_level(weapon_name, weapon_owner)
+		weapon_level = saved_level
+		print("[BaseWeapon:load_weapon_level] ", weapon_name, " (", weapon_owner, ") loaded at level ", weapon_level, " from GameData")
+	else:
+		print("[BaseWeapon:load_weapon_level] ", weapon_name, " (", weapon_owner, ") no saved level found, defaulting to level ", weapon_level)
 
 # Virtual method - override in child classes
 func setup_weapon():
@@ -52,19 +56,32 @@ func get_effective_damage() -> float:
 
 # Weapon upgrade system
 func levelUp():
+	var old_level = weapon_level
 	weapon_level += 1
-	print(weapon_name + " upgraded to level " + str(weapon_level))
+	var new_damage = get_effective_damage()
+	print("[BaseWeapon:levelUp] ", weapon_name, " upgraded from level ", old_level, " to level ", weapon_level)
+	print("[BaseWeapon:levelUp] ", weapon_name, " (", weapon_owner, ") damage is now ", new_damage, " (base: ", base_damage, " + ", (weapon_level - 1) * damage_per_level, ")")
+	
 	# Save the new level to GameData so it persists across weapon swaps
 	if GameData and GameData.has_method("set_weapon_level"):
-		GameData.set_weapon_level(weapon_name, weapon_level)
+		GameData.set_weapon_level(weapon_name, weapon_level, weapon_owner)
+		print("[BaseWeapon:levelUp] Saved ", weapon_name, " (", weapon_owner, ") level ", weapon_level, " to GameData")
+	else:
+		print("[BaseWeapon:levelUp] WARNING: Could not save weapon level to GameData!")
+	
 	# Virtual method - override in child classes for special level effects
 	on_level_up()
+	print("[BaseWeapon:levelUp] on_level_up() called for ", weapon_name)
 
 # Set weapon to a specific level (used when swapping weapons)
 func set_to_level(target_level: int):
+	print("[BaseWeapon:set_to_level] Setting ", weapon_name, " from level ", weapon_level, " to level ", target_level)
 	# Apply all level-ups from current level to target level
+	var levelups_applied = 0
 	while weapon_level < target_level and weapon_level < 10:
 		levelUp()
+		levelups_applied += 1
+	print("[BaseWeapon:set_to_level] Applied ", levelups_applied, " level-ups to ", weapon_name, ", now at level ", weapon_level)
 
 # Virtual method - override in child classes for special effects on level up
 func on_level_up():
