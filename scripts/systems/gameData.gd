@@ -15,7 +15,7 @@ var upgrades = {
 # Card unlock system - start with only pixel weapons unlocked for debugging
 var unlocked_cards = {
 	"player_upgrades": [],
-	"tarik_upgrades": ["tarik_pixel_shotgun"],
+	"tarik_upgrades": ["tarik_pixel_shotgun", "tarik_granade"],
 	"new_weapons": ["pixel_shotgun"]
 }
 
@@ -128,7 +128,10 @@ func reset_run_data():
 	if not run_data.has("owned_cards"):
 		run_data["owned_cards"] = {}
 	# reset weapon levels for new run
-	weapon_levels = {}
+	weapon_levels = {
+		"player": {},
+		"tarik": {}
+	}
 
 func upgrade(stat: String, cost: int):
 	if currency >= cost and upgrades.has(stat):

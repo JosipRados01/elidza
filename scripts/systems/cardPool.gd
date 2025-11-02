@@ -170,6 +170,17 @@ var tarik_upgrade_cards = [
 		"levelable": true,
 		"max_level": 8
 	},
+	# Tarik granade ability - appears in chests, can be leveled via level-ups
+	{
+		"id": "tarik_granade",
+		"name": "Tarikova Granata",
+		"description": "Tarik baca granate na neprijatelje - eksplozivna područna šteta!",
+		"apply": tarikEquipGranade,
+		"cost": 150,
+		"acquisition": "both",
+		"levelable": true,
+		"max_level": 10
+	},
 	# Tarik weapon equips are chest-only (unlock then can be leveled via Tarik weapon upgrade card)
 	{
 		"id": "tarik_pixel_pistol",
@@ -413,6 +424,18 @@ func tarikDamageUp():
 		GameData.increment_card_level("tarik_upgrades", "tarik_damage")
 	else:
 		pass
+
+func tarikEquipGranade():
+	# Enable or level up Tarik's granade ability using existing card_levels system
+	# The card level tracks how many times this ability has been picked/upgraded
+	var current_level = GameData.get_card_level("tarik_upgrades", "tarik_granade")
+	
+	# Increment the card level (this is what tracks the ability power)
+	if GameData.has_method("increment_card_level"):
+		var new_level = GameData.increment_card_level("tarik_upgrades", "tarik_granade")
+		print("[CardPool] Tarik granade ability at level: ", new_level)
+	else:
+		print("[CardPool] Tarik granade ability unlocked/upgraded!")
 
 func swapMeleeToLetva():
 	GameData.player.weapon_change("letva", false)

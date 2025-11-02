@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bwdsmi4lqsem6" path="res://scenes/enemies/Kloshar1.tscn" id="2_c1emj"]
 [ext_resource type="Script" uid="uid://6mh22lxrajkv" path="res://scripts/components/neprijatelj_hurt_box.gd" id="3_6ymjr"]
 [ext_resource type="AudioStream" uid="uid://2ejduwiqn16r" path="res://assets/audio/sfx/hit1.mp3" id="4_koqdo"]
-[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://oof.mp3" id="5_air1n"]
+[ext_resource type="AudioStream" uid="uid://bjmr2eso18q0d" path="res://assets/audio/sfx/oof.mp3" id="5_air1n"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3ympp"]
 radius = 17.0

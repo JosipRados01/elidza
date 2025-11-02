@@ -22,6 +22,10 @@ var current_anim := ""
 var current_target = null
 var current_weapon = null
 
+# Granade ability
+var granade_cooldown := 0.0
+const GRANADE_COOLDOWN_TIME := 2.0  # Throw granade every 2 seconds
+
 @onready var sprite = %"Tarik"
 var player = null
 
@@ -42,6 +46,18 @@ func _ready():
 	
 	# Equip Tarik with a pixel AK
 	equip_weapon("pixel_ak")
+	
+	# Initialize granade ability - simulate picking the card for the first time
+	# Only do this if not already owned in this run
+	if not GameData.has_run_card("tarik_upgrades", "tarik_granade"):
+		# Grant the card to the run (marks as owned)
+		GameData.grant_run_card("tarik_upgrades", "tarik_granade")
+		# Increment card level (same as what tarikEquipGranade does)
+		var new_level = GameData.increment_card_level("tarik_upgrades", "tarik_granade")
+		print("[Tarik] Granade ability automatically equipped at level: ", new_level)
+	else:
+		var granade_level = GameData.get_card_level("tarik_upgrades", "tarik_granade")
+		print("[Tarik] Granade ability already owned at level: ", granade_level)
 
 func equip_weapon(weapon_name: String):
 	# Get the current weapon level before swapping
@@ -138,6 +154,10 @@ func _physics_process(delta):
 		player = GameData.player
 		if not player:
 			return
+	
+	# Update granade cooldown
+	if granade_cooldown > 0:
+		granade_cooldown -= delta
 		
 	var to_player = player.global_position - global_position
 	# Offset target position to be slightly behind/above the player
@@ -146,6 +166,12 @@ func _physics_process(delta):
 
 	# Look for enemies to shoot at
 	var nearest_enemy = find_nearest_enemy()
+	
+	# Try to throw granade if ability is unlocked and cooldown is ready
+	if nearest_enemy and can_throw_granade():
+		var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
+		if distance_to_enemy <= shooting_range:
+			throw_granade_at(nearest_enemy)
 	
 	if is_attacking:
 		# Stay still while attacking
@@ -170,13 +196,13 @@ func _physics_process(delta):
 		
 		return
 
-	# Combat behavior - shoot at enemies
-	if nearest_enemy and current_weapon and current_weapon.can_attack():
-		var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
-		if distance_to_enemy <= shooting_range:
-			shoot_at_enemy(nearest_enemy)
-			return
-
+	# Combat behavior - shoot at enemies (TEMPORARILY DISABLED FOR GRANADE DEBUG)
+	# if nearest_enemy and current_weapon and current_weapon.can_attack():
+	# 	var distance_to_enemy = global_position.distance_to(nearest_enemy.global_position)
+	# 	if distance_to_enemy <= shooting_range:
+	# 		shoot_at_enemy(nearest_enemy)
+	# 		return
+	
 	# Follow the player
 	var direction = to_player.normalized()
 	
@@ -236,12 +262,9 @@ func shoot_at_enemy(enemy):
 	# Start the shooting animation (which will call sprite.shoot_at_enemy() to actually fire)
 	play_anim("attack")
 	
-	# Wait for BOTH animation AND weapon cooldown to finish
-	# Use the longer of the two durations
-	var weapon_cooldown = current_weapon.get_effective_cooldown() if current_weapon.has_method("get_effective_cooldown") else attack_animation_duration
-	var wait_time = max(attack_animation_duration, weapon_cooldown)
-	
-	await get_tree().create_timer(wait_time).timeout
+	# Wait only for the attack animation to finish, not weapon cooldown
+	# The weapon's cooldown is handled by can_attack() check at the start of this function
+	await get_tree().create_timer(attack_animation_duration).timeout
 	is_attacking = false
 	current_target = null
 
@@ -276,3 +299,34 @@ func face_toward(target_pos: Vector2):
 	if should_face_right != facing_right:
 		facing_right = should_face_right
 		sprite.scale.x = -abs(sprite.scale.x) if facing_right else abs(sprite.scale.x)
+
+# === GRANADE ABILITY ===
+func can_throw_granade() -> bool:
+	# Check if granade ability is unlocked and cooldown is ready
+	# Use the existing card_levels system - if level > 0, ability is unlocked
+	var granade_level = GameData.get_card_level("tarik_upgrades", "tarik_granade")
+	if granade_level <= 0:
+		return false
+	var can_throw = granade_cooldown <= 0
+	if can_throw:
+		print("[Tarik] Can throw granade! Level: ", granade_level, ", Cooldown: ", granade_cooldown)
+	return can_throw
+
+func throw_granade_at(target):
+	if not target or not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	
+	# Reset cooldown
+	granade_cooldown = GRANADE_COOLDOWN_TIME
+	
+	# Get granade level
+	var granade_level = GameData.get_card_level("tarik_upgrades", "tarik_granade")
+	
+	# Calculate spawn position (offset above Tarik for hand position)
+	var spawn_position = global_position + Vector2(0, -250)
+	
+	# Load the granade script and call its static spawn function
+	var GranadeScript = preload("res://scripts/weapons/granade.gd")
+	GranadeScript.spawn_granade(spawn_position, target.global_position, granade_level, get_tree().current_scene)
+	
+	print("[Tarik] Threw granade at enemy! Level: ", granade_level)

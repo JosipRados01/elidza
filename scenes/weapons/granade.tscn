@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://djdctgalw5mgo"]
+
+[ext_resource type="Script" uid="uid://cs6ceimqttdbj" path="res://scripts/weapons/granade.gd" id="1_3jb4c"]
+[ext_resource type="Texture2D" uid="uid://derkm65kauonu" path="res://assets/textures/characters/player/weaponSprites/granade.png" id="1_aud4i"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nanff"]
+radius = 23.0
+
+[node name="Area2D" type="Area2D"]
+collision_layer = 0
+collision_mask = 256
+script = ExtResource("1_3jb4c")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1, -1)
+shape = SubResource("CircleShape2D_nanff")
+
+[node name="Granade_sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+scale = Vector2(0.362745, 0.362745)
+texture = ExtResource("1_aud4i")
